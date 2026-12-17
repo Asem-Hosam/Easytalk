@@ -1,0 +1,1702 @@
+/* Voice Studio Chat */
+.chatTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.chatTopBar h3 {
+  margin: 0;
+}
+.modeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: white;
+  color: #475776;
+}
+.modeToggle.active {
+  background: #eef3ff;
+  border-color: #c5d4fa;
+  color: var(--blue);
+}
+.voiceStage {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: var(--navy);
+  box-shadow: 0 12px 32px #1a2b560a;
+}
+.voiceStageCaption {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475776;
+  text-align: center;
+  min-height: 20px;
+}
+.voiceStageControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stageMicBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--blue);
+  color: white;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px #001aff44;
+}
+.stageMicBtn:hover {
+  background: #2541ff;
+  color: white;
+}
+.stageMicBtn.active {
+  background: #ef4444;
+  box-shadow: 0 0 0 6px #ef444433;
+}
+.msgRole {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.72;
+  margin-bottom: 4px;
+}
+.msgRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.suggestRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.suggestLabel {
+  font-size: 12px;
+  font-weight: 650;
+  color: #596b8b;
+}
+.micInline {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #475776;
+  flex: none;
+}
+.micInline.active {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Language bar in toolbar */
+.langBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nativeChip {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 12px;
+  transition: transform 0.1s ease;
+}
+.nativeChip strong {
+  color: var(--foreground);
+}
+.courseDropdownWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.courseTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 11px;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--foreground);
+  transition: transform 0.1s ease;
+}
+.courseTrigger:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.courseTrigger .flag {
+  width: 24px;
+  height: 24px;
+}
+.streakPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 11px;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--foreground);
+}
+.courseFromTag {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+}
+.courseMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 272px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+  padding: 8px 0;
+  z-index: 60;
+  max-height: min(420px, 65dvh);
+  max-width: calc(100vw - 32px);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+.courseFromSection {
+  padding: 4px 12px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.courseFromRow:focus-within {
+  outline: 2px solid var(--ring);
+}
+.courseFromRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+.courseFromRow .flag {
+  width: 22px;
+  height: 22px;
+}
+.courseFromRow .choiceTrigger {
+  min-height: 32px;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--foreground);
+  padding: 2px 0;
+}
+
+.courseFromClear {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  flex: none;
+}
+.courseFromClear:hover {
+  color: var(--foreground);
+  border-color: var(--primary);
+}
+.courseMenuHead {
+  padding: 6px 16px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+.courseItemRow {
+  display: flex;
+  align-items: center;
+  transition: background-color 140ms ease;
+}
+.courseItemRow:hover {
+  background: var(--muted);
+}
+.courseItemRow.active {
+  box-shadow: inset 3px 0 var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.courseItemRow .courseItem {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+.courseItemRow.active .courseItem {
+  color: var(--primary);
+}
+.courseRemoveBtn {
+  width: 28px;
+  height: 28px;
+  margin-right: 10px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+  flex: none;
+  opacity: 0.7;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+.courseRemoveBtn:hover {
+  opacity: 1;
+  color: #ef4444;
+  background: color-mix(in srgb, #ef4444 12%, transparent);
+}
+.courseItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--foreground);
+  text-align: left;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.courseItem:hover {
+  background: var(--muted);
+  color: var(--primary);
+}
+.courseItemRow .courseItem:hover {
+  background: transparent;
+}
+.courseItem.active {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+.courseItem .flag {
+  width: 26px;
+  height: 26px;
+}
+.courseCheck {
+  margin-left: auto;
+  color: var(--blue);
+}
+.addCourseIcon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd7f2;
+  display: grid;
+  place-items: center;
+  color: #475776;
+}
+.courseEmpty {
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 13px;
+  color: #596b8b;
+}
+
+/* Clean chat input focus + inline listening bar */
+.chat input:focus {
+  outline: none;
+}
+.chat form:focus-within {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+.inlineListenBar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: white;
+  border: 1px solid #d7e2fb;
+  border-radius: 18px;
+  padding: 10px 16px;
+  box-shadow: 0 8px 22px #001aff10;
+}
+.inlineListenText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.inlineListenText strong {
+  font-size: 13.5px;
+  color: var(--blue);
+}
+.inlineListenText span {
+  font-size: 13px;
+  color: #596b8b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stopListenBtn {
+  background: #fee2e2;
+  color: #dc2626;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.stopListenBtn:hover {
+  background: #fecaca;
+  color: #b91c1c;
+}
+
+/* ==========================================================================
+   AI Tutor Redesign â€” Clean, Voice-First, Light & Dark Mode
+   ========================================================================== */
+.shell:has(.tutorShell) main {
+  width: 100%;
+  max-width: 100%;
+  padding-bottom: 0;
+}
+.tutorShell {
+  --t-bg: var(--ice);
+  --t-surface: var(--card);
+  --t-surface-2: var(--muted);
+  --t-text: var(--foreground);
+  --t-muted: var(--muted-foreground);
+  --t-border: var(--border);
+  --t-accent: var(--primary);
+  --t-accent-soft: color-mix(in srgb, var(--primary) 10%, var(--card));
+  --t-accent-text: var(--secondary);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--t-bg);
+  color: var(--t-text);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.tutorShell.tutorDark {
+  --t-bg: var(--background);
+  --t-surface: var(--card);
+  --t-surface-2: var(--muted);
+  --t-text: var(--foreground);
+  --t-muted: var(--muted-foreground);
+  --t-border: var(--border);
+  --t-accent: var(--primary);
+  --t-accent-soft: color-mix(in srgb, var(--primary) 15%, var(--card));
+  --t-accent-text: #c7d2fe;
+}
+
+.tutorContainer {
+  width: min(740px, 100%);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Centered AI Tutor Header (No Horizontal Borders) */
+.tutorHeaderCentered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px 8px;
+  background: var(--t-bg);
+  flex: none;
+}
+.tutorTopTitleRow {
+  width: min(740px, 100%);
+  display: grid;
+  grid-template-columns: 80px 1fr 80px;
+  align-items: center;
+}
+.tutorMainHeading {
+  margin: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--t-text);
+}
+.tutorTopUtilities {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.tutor2dIconBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--t-surface);
+  border: 1.5px solid var(--t-border);
+  border-bottom: 3px solid var(--t-border);
+  color: var(--t-muted);
+  flex: none;
+  transition:
+    transform 0.1s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.tutor2dIconBtn:hover:not(:disabled),
+.tutor2dIconBtn.active {
+  color: var(--t-accent);
+  border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border));
+}
+.tutor2dIconBtn:active:not(:disabled) {
+  transform: translateY(1.5px);
+  border-bottom-width: 1.5px;
+}
+.tutorSegmented2D {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--t-surface-2);
+}
+.tutorSegmented2D button {
+  width: 94px;
+  height: 38px;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--t-muted);
+  border: 1.5px solid transparent;
+  transition:
+    transform 0.1s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.tutorSegmented2D button.active {
+  background: var(--t-surface);
+  color: var(--t-accent);
+  border: 1.5px solid var(--t-border);
+  border-bottom: 3px solid var(--t-border);
+}
+.tutorSkillsRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 512px);
+  margin: 0 auto 14px;
+}
+.tutorFeaturedSkills {
+  display: contents;
+}
+.tutorSkillsRow .tutorDropdownWrap {
+  min-width: 0;
+}
+.tutorSkillPill2D {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--t-muted);
+  background: var(--t-surface);
+  border: 1.5px solid var(--t-border);
+  border-bottom: 3px solid var(--t-border);
+  transition:
+    transform 0.1s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.tutorSkillPill2D:hover {
+  color: var(--t-text);
+}
+.tutorSkillPill2D.active {
+  background: var(--t-accent-soft);
+  border-color: color-mix(in srgb, var(--t-accent) 45%, var(--t-border));
+  border-bottom-color: color-mix(in srgb, var(--t-accent) 55%, var(--t-border));
+  color: var(--secondary);
+}
+.tutorSkillPill2D:active {
+  transform: translateY(1.5px);
+  border-bottom-width: 1.5px;
+}
+.tutorPopover.center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.tutorModePane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.tutorBottomWrap {
+  flex: none;
+  background: var(--t-bg);
+  border-top: 0;
+  padding: 12px 0 calc(20px + env(safe-area-inset-bottom));
+}
+.tutorComposer2D {
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 16px;
+  border-radius: 18px;
+  background: var(--t-surface);
+  border: 1.5px solid var(--t-border);
+  border-bottom: 4px solid var(--t-border);
+  transition: border-color 160ms ease;
+}
+.tutorComposer2D:focus-within {
+  border-color: var(--t-accent);
+}
+.tutorComposer2D.recording {
+  border-color: #ef4444;
+}
+.tutorComposerInput {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--t-text);
+}
+.tutorComposerInput:focus {
+  outline: none !important;
+}
+.tutorComposerInput::placeholder {
+  color: var(--t-muted);
+}
+.tutorComposerActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.tutor2dMicBtn,
+.tutor2dSendBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--t-accent);
+  color: white;
+  border: 0;
+  border-bottom: 3px solid #3730a3;
+  transition:
+    transform 0.1s ease,
+    opacity 0.15s ease;
+}
+.tutor2dMicBtn:hover:not(:disabled),
+.tutor2dSendBtn:hover:not(:disabled) {
+  opacity: 0.94;
+  color: white;
+}
+.tutor2dMicBtn:active:not(:disabled),
+.tutor2dSendBtn:active:not(:disabled) {
+  transform: translateY(1.5px);
+  border-bottom-width: 1.5px;
+}
+.tutor2dMicBtn.listening {
+  background: #ef4444;
+  border-bottom-color: #b91c1c;
+}
+.tutor2dSendBtn:disabled {
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-bottom-color: var(--border);
+  opacity: 0.8;
+}
+.tutorHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--t-border);
+  background: var(--t-surface);
+  flex: none;
+}
+.tutorHeaderLeft,
+.tutorHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tutorBrandTitle {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--t-text);
+}
+.tutorDropdownWrap {
+  position: relative;
+}
+.tutorScenarioBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--t-text);
+  background: var(--t-surface-2);
+  border: 1px solid transparent;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+.tutorScenarioBtn:hover {
+  border-color: var(--t-border);
+  color: var(--t-text);
+}
+.tutorMutedIcon {
+  color: var(--t-muted);
+}
+.tutorModeSwitch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--t-surface-2);
+  padding: 3px;
+  border-radius: 12px;
+  gap: 2px;
+}
+.tutorModeSwitch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t-muted);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.tutorModeSwitch button.active {
+  background: var(--t-surface);
+  color: var(--t-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.tutorIconBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--t-muted);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.tutorIconBtn:hover,
+.tutorIconBtn.active {
+  background: var(--t-surface-2);
+  color: var(--t-text);
+}
+
+/* Popovers */
+.tutorPopover {
+  max-width: calc(100vw - 32px);
+  max-height: 60dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: absolute;
+  top: calc(100% + 8px);
+  width: 248px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  padding: 8px;
+  z-index: 40;
+}
+.tutorPopover.left {
+  left: 0;
+}
+.tutorPopover.right {
+  right: 0;
+  width: 268px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tutorPopoverLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--t-muted);
+  padding: 4px 8px;
+}
+.tutorPopoverItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--t-text);
+  text-align: left;
+  transition: background-color 160ms ease;
+}
+.tutorPopoverItem:hover {
+  background: var(--t-surface-2);
+  color: var(--t-text);
+}
+.tutorPopoverItem.active {
+  background: var(--t-accent-soft);
+  color: var(--t-accent);
+}
+.tutorPopoverItemText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.tutorPopoverItemText small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--t-muted);
+}
+.tutorCheckIcon {
+  color: var(--t-accent);
+}
+.tutorSettingField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t-muted);
+}
+.tutorSettingField .choiceTrigger {
+  background: var(--t-surface-2);
+  border: 1px solid var(--t-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t-text);
+}
+.tutorSettingRow,
+.tutorSettingFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--t-muted);
+}
+.tutorSettingFooter {
+  padding-top: 8px;
+  border-top: 1px solid var(--t-border);
+}
+.tutorSettingFooter strong {
+  color: var(--t-text);
+}
+.tutorThemeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--t-surface-2);
+  color: var(--t-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Avatar */
+.tutorAvatar {
+  border-radius: 50%;
+  background: var(--t-accent-soft);
+  color: var(--t-accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--t-accent) 22%, transparent);
+}
+.tutorAvatar--speaking {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--t-accent) 16%, transparent);
+}
+
+/* Empty State */
+.tutorCanvas {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 0;
+}
+.tutorCanvas > .tutorContainer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.tutorEmpty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 24px;
+  padding: 24px 0;
+}
+.tutorEmptyRole {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--t-accent);
+  margin-bottom: 8px;
+}
+.tutorEmptyCopy h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--t-text);
+}
+.tutorEmptyCopy p {
+  margin: 0 auto;
+  max-width: 420px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--t-muted);
+}
+.tutorEmptyAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.tutorMicHint {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t-muted);
+}
+.tutorTextFallback {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t-accent);
+  padding: 4px 8px;
+}
+
+/* Conversation Stream */
+.tutorStream {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 16px;
+}
+.tutorMsgRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.tutorMsgRow.user {
+  justify-content: flex-end;
+}
+.tutorMsgAvatar {
+  padding-top: 4px;
+}
+.tutorBubble {
+  max-width: min(82%, 560px);
+  border-radius: 18px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tutorBubble.assistant {
+  background: var(--t-surface-2);
+  color: var(--t-text);
+  border-top-left-radius: 6px;
+}
+.tutorBubble.user {
+  background: var(--t-accent-soft);
+  color: var(--t-text);
+  border-top-right-radius: 6px;
+}
+.tutorBubbleText {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+.tutorBubbleActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+.tutorMiniBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--t-muted);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.tutorMiniBtn:hover,
+.tutorMiniBtn.active {
+  background: color-mix(in srgb, var(--t-text) 8%, transparent);
+  color: var(--t-text);
+}
+.tutorMiniBtn.feedback.active {
+  color: var(--t-accent);
+}
+.tutorInlineDrawer,
+.tutorFeedbackDrawer {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--t-border);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--t-muted);
+}
+.tutorFeedbackDrawer p {
+  margin: 0;
+}
+.tutorCorrectionLine {
+  margin-top: 6px;
+  color: var(--t-text);
+}
+.tutorCorrectionLine span {
+  color: var(--t-muted);
+  font-size: 12.5px;
+}
+
+/* Bottom Voice-First Input */
+.tutorBottomWrap {
+  flex: none;
+  background: var(--t-bg);
+  padding: 18px 0 calc(18px + env(safe-area-inset-bottom));
+  overflow: visible;
+}
+.tutorInputDock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tutorListenStrip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+}
+.tutorListenStripText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.tutorListenStripText strong {
+  font-size: 13px;
+  color: var(--t-accent);
+}
+.tutorListenStripText span {
+  font-size: 13.5px;
+  color: var(--t-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tutorStopChip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: white;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.tutorStopChip:hover {
+  background: #dc2626;
+  color: white;
+}
+.tutorErrorLine {
+  margin: 0;
+  font-size: 13px;
+  color: #dc2626;
+  text-align: center;
+}
+.tutorHintRow {
+  display: flex;
+  justify-content: center;
+}
+.tutorHintChip {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--t-text);
+}
+.tutorHintChip:hover {
+  border-color: var(--t-accent);
+  color: var(--t-accent);
+}
+.tutorVoiceFirstBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.tutorMicHero,
+.tutorMicMain {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--t-accent);
+  color: white;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--t-accent) 32%, transparent);
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.tutorMicHero:hover,
+.tutorMicMain:hover {
+  transform: scale(1.04);
+  color: white;
+}
+.tutorMicMain.listening {
+  background: #ef4444;
+  box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.18);
+}
+.tutorMicMain.processing {
+  opacity: 0.75;
+}
+.tutorDockSecondary {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  color: var(--t-muted);
+  display: grid;
+  place-items: center;
+}
+.tutorDockSecondary:hover,
+.tutorDockSecondary.active {
+  color: var(--t-text);
+  border-color: var(--t-accent);
+}
+.tutorTextBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: 18px;
+  padding: 6px 8px;
+}
+.tutorTextBar:focus-within {
+  border-color: var(--t-accent);
+}
+.tutorTextBar input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  font-size: 15.5px;
+  color: var(--t-text);
+  padding: 8px 4px;
+}
+.tutorTextBar input:focus {
+  outline: none;
+}
+.tutorCircleSmall {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--t-muted);
+  flex: none;
+}
+.tutorCircleSmall.listening {
+  background: #fee2e2;
+  color: #dc2626;
+}
+.tutorSendBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--t-accent);
+  color: white;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.tutorSendBtn:hover:not(:disabled) {
+  color: white;
+  opacity: 0.92;
+}
+
+/* Voice Mode Stage */
+.tutorVoiceStage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.tutorVoiceCenter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+.tutorVoiceCard {
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: 20px;
+  padding: 18px 22px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tutorVoiceSentence {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--t-text);
+}
+.tutorVoiceCardActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.tutorVoiceTrans {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--t-border);
+  font-size: 14.5px;
+  color: var(--t-muted);
+}
+.tutorVoiceIntro {
+  margin: 0;
+  font-size: 16px;
+  color: var(--t-muted);
+  max-width: 400px;
+}
+.tutorVoiceTranscript {
+  margin: 0;
+  font-size: 15px;
+  color: var(--t-accent);
+  font-weight: 500;
+}
+.tutorVoiceDock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.tutorVoiceStatus {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--t-muted);
+}
+.tutorVoiceStatus.error {
+  color: #dc2626;
+}
+.tutorVoiceDockRow {
+  display: grid;
+  grid-template-columns: 44px 64px 44px;
+  align-items: center;
+  gap: 24px;
+}
+
+@media (max-width: 950px) {
+  .tutorShell {
+    height: calc(100dvh - 68px);
+  }
+  .tutorHeader {
+    padding: 0 16px;
+  }
+  .tutorContainer {
+    padding: 0 16px;
+  }
+  .tutorModeSwitch button span {
+    display: none;
+  }
+}
+
+/* ChatGPT Voice-Style Luminous Sky-Blue Orb */
+.tutorOrbWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.tutorOrbHalo {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.45) 0%,
+    rgba(14, 165, 233, 0.2) 50%,
+    transparent 74%
+  );
+  filter: blur(16px);
+  pointer-events: none;
+}
+.tutorOrb {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #00a6ff 0%,
+    #38bdf8 34%,
+    #bae6fd 62%,
+    #e0f2fe 100%
+  );
+  box-shadow:
+    inset 0 8px 24px rgba(255, 255, 255, 0.35),
+    inset 0 -10px 24px rgba(14, 165, 233, 0.25),
+    0 12px 36px rgba(56, 189, 248, 0.28);
+}
+.tutorOrbCloud {
+  position: absolute;
+  inset: 18% -15% -20% -15%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(224, 242, 254, 0.78) 45%,
+    rgba(125, 211, 252, 0.1) 75%,
+    transparent 100%
+  );
+  filter: blur(8px);
+  pointer-events: none;
+}
+.tutorVoiceHaloStage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Language pair selector on Empty State */
+.tutorLangPair {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+}
+.tutorLangSelect {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--t-muted);
+}
+.tutorLangSelect select {
+  background: var(--t-surface-2);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--t-text);
+}
+.tutorLangSelect select:focus {
+  outline: none;
+  border-color: var(--t-accent);
+}
+
+/* HaloSearchInput â€” unmistakable vibrant aura */
+.haloWrap {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+.haloGlowLayer {
+  position: absolute;
+  inset: -10px;
+  border-radius: 28px;
+  overflow: visible;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(18px);
+  opacity: 0.92;
+  transition:
+    opacity 200ms ease,
+    filter 200ms ease;
+}
+.haloWrap:focus-within .haloGlowLayer {
+  opacity: 1;
+  filter: blur(22px);
+}
+.haloBlob {
+  position: absolute;
+  width: 62%;
+  height: 120%;
+  border-radius: 999px;
+}
+.haloBlob--1 {
+  left: 2%;
+  top: -10%;
+  background: radial-gradient(
+    circle,
+    rgba(79, 70, 229, 0.72),
+    rgba(6, 182, 212, 0.48),
+    transparent 70%
+  );
+}
+.haloBlob--2 {
+  right: 2%;
+  top: -10%;
+  background: radial-gradient(
+    circle,
+    rgba(236, 72, 153, 0.56),
+    rgba(139, 92, 246, 0.52),
+    transparent 70%
+  );
+}
+.haloSurface {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--t-surface);
+  border: 1.5px solid color-mix(in srgb, var(--t-accent) 42%, var(--t-border));
+  border-radius: 22px;
+  padding: 6px 8px;
+  box-shadow:
+    0 0 0 1px rgba(99, 102, 241, 0.14),
+    0 8px 28px -6px rgba(79, 70, 229, 0.28);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+.haloSurface--frosted {
+  background: color-mix(in srgb, var(--t-surface) 82%, transparent);
+  backdrop-filter: blur(14px);
+}
+.haloSurface:focus-within {
+  border-color: var(--t-accent);
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.22),
+    0 10px 32px -4px rgba(79, 70, 229, 0.4);
+}
+
+.tutorSkillAvatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.tutorPopover.skills {
+  top: auto;
+  bottom: calc(100% + 10px);
+  right: 0;
+  width: 260px;
+  max-height: min(400px, 58dvh);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tutorSkillGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tutorSkillName {
+  flex: 1;
+}
+@media (max-width: 540px) {
+  .tutorSkillsRow {
+    gap: 5px;
+  }
+  .tutorSkillPill2D {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    height: 58px;
+    line-height: 1.15;
+  }
+  .tutorSkillsRow .tutorDropdownWrap .tutorSkillPill2D {
+    flex-direction: column-reverse;
+    gap: 6px;
+  }
+  .tutorVoiceStage {
+    padding-inline: 12px;
+  }
+}
+.haloInputBox {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.haloField {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  font-size: 15.5px;
+  color: var(--t-text);
+  padding: 8px 4px;
+}
+.haloField:focus {
+  outline: none;
+}
+.haloLoadingOverlay {
+  position: absolute;
+  left: 4px;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--t-muted);
+  pointer-events: none;
+}
+.haloClearBtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--t-muted);
+  background: var(--t-surface-2);
+}
+.haloClearBtn:hover {
+  color: var(--t-text);
+}
+
+@media (max-width: 720px) {
+  .dashGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Fix HaloSearchInput inner input border & place actions cleanly inside */
+.halo-input-root input,
+.halo-input-root input:focus {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.tutorInsideActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.tutorInsideIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--t-muted);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.tutorInsideIcon:hover,
+.tutorInsideIcon.active {
+  background: var(--t-surface-2);
+  color: var(--t-accent);
+}
+.tutorInsideMic,
+.tutorInsideSend {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--t-accent);
+  color: white;
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+.tutorInsideMic:hover,
+.tutorInsideSend:hover:not(:disabled) {
+  transform: scale(1.05);
+  color: white;
+}
+.tutorInsideMic.listening {
+  background: #ef4444;
+  box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.2);
+}
+
+/* Tutor Official HaloSearchInput Bar Row */
+.tutorHaloBarRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.tutorMicCircle,
+.tutorSendCircle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--t-accent);
+  color: white;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--t-accent) 32%, transparent);
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.tutorMicCircle:hover,
+.tutorSendCircle:hover:not(:disabled) {
+  transform: scale(1.04);
+  color: white;
+}
+.tutorMicCircle.listening {
+  background: #ef4444;
+  box-shadow: 0 0 0 7px rgba(239, 68, 68, 0.2);
+}
+.tutorSky {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(
+    175deg,
+    #00a7f2 0%,
+    #08c4fc 32%,
+    #a0e5ff 62%,
+    #b7eaff 100%
+  );
+}
+.tutorSky::before {
+  content: "";
+  position: absolute;
+  inset: 0 -25%;
+  background:
+    radial-gradient(ellipse 27% 16% at 32% 48%, #fff 4%, transparent 100%),
+    radial-gradient(ellipse 30% 16% at 63% 59%, #ffffffeb, transparent 100%);
+  filter: blur(4px);
+  animation: skyDrift 8s ease-in-out infinite alternate;
+}
+.tutorSky[data-state="listening"]::before {
+  animation-duration: 1.45s;
+}
+.tutorSky[data-state="processing"]::before {
+  animation-duration: 1s;
+}
+.tutorSky[data-state="speaking"]::before {
+  animation-duration: 0.65s;
+}
+@keyframes skyDrift {
+  from {
+    transform: translate(-6%, 3%) rotate(-8deg);
+  }
+  to {
+    transform: translate(6%, -4%) rotate(12deg);
+  }
+}

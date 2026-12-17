@@ -1,0 +1,10 @@
+@import "./styles/base.css";
+@import "./styles/landing.css";
+@import "./styles/dashboard.css";
+@import "./styles/lessons.css";
+@import "./styles/tutor.css";
+@import "./styles/quiz.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 296">
+<defs>
+<radialGradient id="w" cx=".38" cy=".25" r=".76"><stop stop-color="white"/><stop offset=".51" stop-color="#f9fdff"/><stop offset=".81" stop-color="#d9e6ff"/><stop offset=".94" stop-color="#9fb9ef"/><stop offset="1" stop-color="#f3f9ff"/></radialGradient>
+<linearGradient id="b" x2=".4" y2="1"><stop stop-color="#a9dfff"/><stop offset=".24" stop-color="#497eff"/><stop offset=".62" stop-color="#001aff"/><stop offset="1" stop-color="#081694"/></linearGradient>
+<linearGradient id="d" x2=".4" y2="1"><stop stop-color="#374f85"/><stop offset=".46" stop-color="#101f4d"/><stop offset="1" stop-color="#061136"/></linearGradient>
+<filter id="g" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+<g id="ear"><rect x="30" y="110" width="61" height="89" rx="28" fill="#132980"/><rect x="22" y="110" width="54" height="87" rx="27" fill="url(#b)"/><ellipse cx="37" cy="153" rx="14" ry="32" fill="url(#b)"/></g>
+</defs>
+<ellipse cx="180" cy="284" rx="89" ry="71" fill="url(#w)"/>
+<g transform="rotate(-7 180 142)">
+<path d="M48 141C42 -24 317 -24 312 141" fill="none" stroke="#122674" stroke-width="17"/>
+<path d="M48 136C42 -30 317 -30 312 136" fill="none" stroke="url(#b)" stroke-width="15"/>
+<use href="#ear"/><use href="#ear" transform="translate(360) scale(-1 1)"/>
+<rect x="59" y="36" width="242" height="200" rx="99" fill="url(#w)"/>
+<rect x="81" y="83" width="198" height="132" rx="64" fill="#9aaede"/>
+<rect x="82" y="87" width="196" height="126" rx="61" fill="url(#d)" stroke="#fff" stroke-width="2"/>
+<path d="M104 126Q120 87 212 97Q132 103 104 126" fill="white" opacity=".34"/>
+<g fill="#58eaff" id="eyes"><rect x="126" y="126" width="21" height="40" rx="11"/><rect x="213" y="126" width="21" height="40" rx="11"/></g>
+<use href="#eyes" filter="url(#g)" opacity=".7"/>
+<path d="M165 170Q180 190 195 170" stroke="#79edff" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M315 177Q317 219 249 214" stroke="#213569" stroke-width="7" fill="none"/><rect x="222" y="203" width="40" height="20" rx="10" fill="url(#b)"/>
+</g>
+<ellipse cx="73" cy="269" rx="31" ry="49" transform="rotate(36 73 269)" fill="url(#w)"/><ellipse cx="287" cy="269" rx="31" ry="49" transform="rotate(-36 287 269)" fill="url(#w)"/></svg>

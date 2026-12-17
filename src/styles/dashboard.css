@@ -1,0 +1,367 @@
+/* Dashboard */
+.dashWrap {
+  gap: 20px;
+}
+.dashHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.dashSub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.dashHero {
+  box-shadow: var(--raised);
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 26px 28px;
+}
+.dashHeroBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dashUnitTag {
+  width: fit-content;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  background: #eef3ff;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.dashHero h3 {
+  margin: 0;
+  font-size: 24px;
+}
+.dashHero p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--muted-foreground);
+  max-width: 560px;
+}
+.dashProgressRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.dashGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.dashStatCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.dashStatTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dashStatBadge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.dashStatBadge.warm {
+  background: #fef3c7;
+}
+.dashStatBadge.blue {
+  background: #eef3ff;
+  color: var(--blue);
+}
+.dashStatLabel {
+  display: block;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+.dashStatVal {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+}
+.streakWeek {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding-top: 4px;
+}
+.streakDay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.streakDay small {
+  font-size: 11px;
+  font-weight: 650;
+  color: #6b7c9c;
+}
+.streakDot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  display: grid;
+  place-items: center;
+  color: white;
+}
+.streakDot.active {
+  background: #f59e0b;
+  border-color: #d97706;
+}
+.dashQuizRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid #edf1fa;
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+}
+.dashQuizRow strong {
+  color: var(--navy);
+}
+.dashActivityCard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.dashActivityHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dashActivityHead h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.dashActivityHead p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.dashTotalBadge {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+  background: #eef3ff;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.activityChart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  align-items: end;
+  height: 150px;
+}
+.activityCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.activityVal {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+  min-height: 14px;
+}
+.activityTrack {
+  width: 28px;
+  height: 100px;
+  background: #f1f5fb;
+  border-radius: 10px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.activityFill {
+  width: 100%;
+  background: #dbe6ff;
+  border-radius: 10px;
+  transition: height 0.3s ease;
+}
+.activityFill.hasData {
+  background: var(--blue);
+}
+.activityCol small {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+}
+
+/* ==========================================================================
+   Profile Redesign + Modern Lessons Hub + Duolingo-Style Lesson Session
+   ========================================================================== */
+/* Duolingo-Style Open 2-Column Profile Layout */
+.pfLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 40px;
+  align-items: start;
+  max-width: 920px;
+  padding: 8px 0 36px;
+}
+.pfMain {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.pfMain h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--foreground);
+}
+.pfAvatarBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pfAvatarLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.pfAvatarRing {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 2px dashed color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+}
+.pfFormStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 480px;
+}
+.pfFormStack label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.pfFormStack input {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  color: var(--foreground);
+}
+.pfFormStack input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.pfFooterMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pfSavedText {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.pfSide {
+  position: static;
+  inset: auto;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pfSideBox {
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pfSideBox h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--foreground);
+}
+.pfSideItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 7px 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+  text-align: left;
+  background: transparent;
+}
+.pfSideItem:hover,
+.pfSideItem.active {
+  color: var(--primary);
+}
+.pfTrackRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+  padding: 3px 0;
+}
+.pfTrackRow strong {
+  color: var(--foreground);
+}
+.pfLogoutBtn {
+  width: 100%;
+  height: 44px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  background: var(--card);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  transition: transform 0.1s ease;
+}
+.pfLogoutBtn:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+}
+
+@media (max-width: 820px) {
+  .pfLayout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}

@@ -1,0 +1,641 @@
+/* Lesson Detail */
+.lessonDetail {
+  max-width: 740px;
+  margin: 0 auto;
+  gap: 20px;
+}
+.lessonDetailTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.backLink {
+  font-size: 14px;
+  color: #475776;
+}
+.stepPill {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--blue);
+  background: #eef3ff;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.lessonHeaderBlock h2 {
+  margin: 0 0 12px;
+}
+.lessonProgressTrack {
+  flex: 1;
+  width: 100%;
+  height: 8px;
+  background: #e6ecf8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.lessonProgressFill {
+  transform-origin: left;
+  animation: revealProgress 0.48s ease-out;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+.lessonHint {
+  margin: 0;
+  font-size: 14px;
+  color: #596b8b;
+}
+.phraseList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.phraseCard {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.phraseCard.userRole {
+  background: #f8faff;
+}
+.phraseCard.playing {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #e7edff;
+}
+.phraseMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rolePill {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475776;
+  background: #eef2fa;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.rolePill.you {
+  background: #eef3ff;
+  color: var(--blue);
+}
+.listenBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+  background: #eef3ff;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.listenBtn:hover {
+  background: #dfe8ff;
+}
+.phraseMain {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 750;
+  color: var(--navy);
+  line-height: 1.35;
+}
+.phraseTrans {
+  margin: 0;
+  font-size: 14.5px;
+  color: #596b8b;
+  font-weight: 500;
+}
+.lessonActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.lessonFooterLink {
+  text-align: center;
+}
+.lessonFooterLink a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--blue);
+}
+.lessonCompleteCard {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 24px;
+}
+.completeBadge {
+  animation:
+    feedbackPop 480ms ease-out,
+    badgeRipple 800ms ease-out;
+
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #16a34a;
+  display: grid;
+  place-items: center;
+}
+
+.lessonsWrap {
+  gap: 22px;
+}
+.lessonsTopRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.lessonsTopRow h2 {
+  margin: 0;
+}
+.lessonsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+.lessonCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.lessonCard:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+.lessonCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lessonCardIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.lessonMetaPill,
+.lessonSkillTag {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.lessonCardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.lessonCardBody h3 {
+  margin: 0;
+  font-size: 19px;
+  color: var(--foreground);
+}
+.lessonCardFoot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lessonProgressRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.lessonActionText {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Duolingo-Style Lesson Session */
+/* Duolingo-Style Winding Lessons Path + 2D Tactile Nodes */
+[data-topic="0"] {
+  --topic: #6348db;
+}
+[data-topic="1"] {
+  --topic: #0674bd;
+}
+[data-topic="2"] {
+  --topic: #087e74;
+}
+[data-topic="3"] {
+  --topic: #c13470;
+}
+[data-topic="4"] {
+  --topic: #b65110;
+}
+[data-topic="5"] {
+  --topic: #4959ce;
+}
+.duoLearnLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 36px;
+  align-items: start;
+  padding: 6px 0 40px;
+}
+.duoPathCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+.duoUnitBanner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: linear-gradient(
+    118deg,
+    var(--topic),
+    color-mix(in srgb, var(--topic) 75%, var(--primary))
+  );
+  color: white;
+  border-bottom: 5px solid color-mix(in srgb, var(--topic) 70%, black);
+}
+.duoUnitKicker {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+.duoUnitBanner h2 {
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0;
+  font-size: 22px;
+  color: white;
+}
+.duoGuideBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 4px solid rgba(0, 0, 0, 0.22);
+  color: white;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  transition: transform 0.1s ease;
+}
+.duoGuideBtn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: white;
+}
+
+.duoPathTrack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  padding: 18px 0;
+}
+@keyframes lessonArrival {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.88;
+  }
+  70% {
+    scale: 1.045;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+.duoNodeRow:has(.duoStartPill):not(:first-child) {
+  margin-top: 28px;
+}
+.duoNodeRow {
+  animation: lessonArrival 360ms cubic-bezier(0.2, 0.8, 0.35, 1) backwards;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.duoStartPill {
+  position: absolute;
+  top: -36px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-bottom: 3px solid var(--border);
+  color: color-mix(in srgb, var(--topic) 82%, var(--foreground));
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+  animation: duoBob 1.8s ease-in-out infinite;
+}
+@keyframes duoBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.duoNodeBtn {
+  width: 72px;
+  height: 66px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: transform 0.1s ease;
+}
+.duoNodeBtn.active,
+.duoNodeBtn.done {
+  background: var(--topic);
+  color: white;
+  border: 0;
+  border-bottom: 6px solid color-mix(in srgb, var(--topic) 70%, black);
+}
+.duoNodeBtn.active {
+  box-shadow:
+    0 0 0 5px var(--ice),
+    0 0 0 9px color-mix(in srgb, var(--topic) 28%, var(--ice));
+}
+.duoNodeBtn.upcoming {
+  background: var(--topic);
+  color: white;
+  border: 0;
+  border-bottom: 6px solid color-mix(in srgb, var(--topic) 70%, black);
+}
+.duoNodeBtn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.08);
+}
+.duoNodeBtn:active {
+  transform: translateY(3px);
+}
+.duoNodeLabel {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--muted-foreground);
+}
+.duoNodeBtn.active + .duoNodeLabel {
+  color: var(--foreground);
+  margin-top: 5px;
+}
+.duoSideCard .lessonProgressFill {
+  background: var(--topic);
+}
+.lessonMilestones {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.lessonMilestones span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  color: white;
+  background: var(--topic);
+  border-bottom: 3px solid color-mix(in srgb, var(--topic) 70%, black);
+}
+.lessonMilestones [data-done="true"] {
+  background: var(--topic);
+  color: white;
+}
+.duoUnitDivider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 650;
+}
+.duoUnitDivider span {
+  flex: 1;
+  height: 1.5px;
+  background: var(--border);
+}
+
+.duoSideCol {
+  position: static;
+  inset: auto;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.duoSideCard {
+  box-shadow: var(--raised);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.duoSideCard h3 {
+  font-weight: 800;
+  margin: 0;
+  font-size: 17px;
+  color: var(--foreground);
+}
+.duoSideCard p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 860px) {
+  [data-topic="0"] {
+    --topic: #6348db;
+  }
+  [data-topic="1"] {
+    --topic: #0674bd;
+  }
+  [data-topic="2"] {
+    --topic: #087e74;
+  }
+  [data-topic="3"] {
+    --topic: #c13470;
+  }
+  [data-topic="4"] {
+    --topic: #b65110;
+  }
+  [data-topic="5"] {
+    --topic: #4959ce;
+  }
+  .duoLearnLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lsStage {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.lsHeartsPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-bottom: 3px solid var(--border);
+  font-size: 14px;
+  font-weight: 750;
+  color: #ef4444;
+}
+.lsNewWordTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #a855f7;
+}
+.lsVisualGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.lsVisualCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  transition:
+    transform 0.1s ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.lsVisualCard:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.lsVisualCard.selected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+}
+.lsVisualCard.matched {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+}
+.lsVisualCard.wrong {
+  border-color: #f43f5e;
+  background: rgba(244, 63, 94, 0.1);
+}
+.lsVisualArt {
+  width: 100%;
+  height: 110px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+}
+.lsVisualFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lsVisualLabel {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.lsSpeakPromptRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.lsSpeakHint {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.lsPhoneticHint {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.lsDoneCard {
+  margin: auto;
+  max-width: 460px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.lsDoneCard h2 {
+  margin: 0;
+}
+.lsDoneCard p {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+@keyframes badgeRipple {
+  from {
+    box-shadow:
+      0 0 0 0 #10b98166,
+      0 0 0 0 #f2c94c55;
+  }
+  to {
+    box-shadow:
+      0 0 0 12px #10b98100,
+      0 0 0 24px #f2c94c00;
+  }
+}
