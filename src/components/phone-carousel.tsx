@@ -25,15 +25,45 @@ const Iphone15Pro: React.FC<Iphone15ProProps> = ({
     const rawId = useId();
     const clipId = `phoneClip-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
     return (
-        <div className={cn("relative", className)}>
+        <div
+            className={cn("relative", className)}
+            style={{ width: typeof width === "number" ? `${width}px` : width }}
+        >
+            {/* Native HTML screen layer for crisp HiDPI rendering (avoids SVG foreignObject pixelation) */}
+            {src && (
+                <div
+                    className="absolute overflow-hidden bg-[#101014]"
+                    style={{
+                        left: "4.91%",
+                        top: "2.18%",
+                        width: "89.95%",
+                        height: "95.63%",
+                        borderRadius: "14.3% / 6.6%",
+                        zIndex: 1,
+                    }}
+                >
+                    <img
+                        src={src || "/screen-tutor.png"}
+                        alt={alt}
+                        style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            objectPosition: "top center",
+                            display: "block",
+                        }}
+                        loading="eager"
+                    />
+                </div>
+            )}
             <svg
-                width={width}
+                width="100%"
                 height={height}
                 viewBox="0 0 433 882"
                 preserveAspectRatio="xMidYMid meet"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="transition-all duration-500 ease-in-out"
+                className="relative z-10 pointer-events-none transition-all duration-500 ease-in-out"
                 {...props}
             >
                 {/* Outer frame */}
@@ -68,38 +98,11 @@ const Iphone15Pro: React.FC<Iphone15ProProps> = ({
                     d="M174 5H258V5.5C258 6.60457 257.105 7.5 256 7.5H176C174.895 7.5 174 6.60457 174 5.5V5Z"
                     className="dark:fill-[#DADADA] fill-[#404040]"
                 />
-                {/* screen area */}
+                {/* screen cutout (transparent so crisp HTML img shows through) */}
                 <path
                     d="M21.25 75C21.25 44.2101 46.2101 19.25 77 19.25H355C385.79 19.25 410.75 44.2101 410.75 75V807C410.75 837.79 385.79 862.75 355 862.75H77C46.2101 862.75 21.25 837.79 21.25 807V75Z"
-                    className="dark:fill-[#F5F5F5] fill-[#404040] dark:stroke-[#E0E0E0] stroke-[#404040] stroke-[0.5]"
-                    filter="drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.1))"
+                    className="fill-transparent dark:stroke-[#E0E0E0] stroke-[#404040] stroke-[0.5]"
                 />
-                {src && (
-                    <foreignObject
-                        x="21.25"
-                        y="19.25"
-                        width="389.5"
-                        height="843.5"
-                        clipPath={`url(#${clipId})`}
-                    >
-                        <div
-                            style={{ width: "100%", height: "100%", position: "relative" }}
-                        >
-                            <img
-                                src={src || "/screen-tutor.png"}
-                                alt={alt}
-                                style={{
-                                    width: "100%",
-                                    height: "100%",
-                                    objectFit: "cover",
-                                    objectPosition: "top center",
-                                    display: "block",
-                                }}
-                                loading="eager"
-                            />
-                        </div>
-                    </foreignObject>
-                )}
                 {/* notch removed to keep app header unobstructed */}
                 {/* highlight */}
                 <path
@@ -275,7 +278,7 @@ export const PhoneCarousel: React.FC<PhoneCarouselProps> = ({
                     {/* Main carousel container */}
                     <div
                         ref={carouselRef}
-                        className="flex justify-center items-start h-[610px] sm:h-[650px] md:h-[750px] lg:h-[760px]"
+                        className="flex justify-center items-start h-[475px] sm:h-[600px] md:h-[670px] lg:h-[680px]"
                         onMouseEnter={() => setIsHovering(true)}
                         onMouseLeave={() => setIsHovering(false)}
                     >
@@ -288,6 +291,7 @@ export const PhoneCarousel: React.FC<PhoneCarouselProps> = ({
                                 const isNext =
                                     index === currentIndex + 1 ||
                                     (currentIndex === images.length - 1 && index === 0);
+                                const sideShift = isMobile ? "42%" : "68%";
 
                                 return (
                                     <div
@@ -305,20 +309,20 @@ export const PhoneCarousel: React.FC<PhoneCarouselProps> = ({
                                             transform: isActive
                                                 ? "translateY(0px) translateX(0) scale(1)"
                                                 : isPrevious
-                                                    ? "translateY(42px) translateX(-72%) scale(0.76)"
+                                                    ? `translateY(36px) translateX(-${sideShift}) scale(0.75)`
                                                     : isNext
-                                                        ? "translateY(42px) translateX(72%) scale(0.76)"
-                                                        : "translateY(42px) translateX(0) scale(0.72)",
+                                                        ? `translateY(36px) translateX(${sideShift}) scale(0.75)`
+                                                        : "translateY(36px) translateX(0) scale(0.72)",
                                         }}
                                         aria-hidden={!isActive}
                                     >
                                         <div className="group">
                                             <Iphone15Pro
-                                                width={isMobile ? 280 : 350}
+                                                width={isMobile ? 215 : 310}
                                                 height="auto"
                                                 src={image.src}
                                                 alt={image.alt}
-                                                className="transition-all duration-100 hover:scale-105 hover:-rotate-6"
+                                                className="transition-all duration-200 md:hover:scale-105 md:hover:-rotate-3"
                                             />
                                         </div>
                                     </div>
