@@ -9,6 +9,8 @@ export const routes = {
   chat: "/chat",
   quizzes: "/quizzes",
   quiz: (id: string | number) => "/quizzes/" + id,
+  letterCatch: "/games/letter-catch",
+  leaderboard: "/leaderboard",
   profile: "/profile",
   logout: "/logout",
   social: (provider: string) => "/auth/" + provider + "/redirect",

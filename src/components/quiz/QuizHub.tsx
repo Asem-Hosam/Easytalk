@@ -140,13 +140,18 @@ export function QuizHub({ lang }: QuizHubProps) {
         </div>
       ) : (
         <div className="qzSimpleGrid">
-          {filtered.map((item) => {
+          {filtered.map((item, idx) => {
             const Icon = item.icon;
             const rec = records.get(item.id);
             const isMastered = (rec?.accuracy ?? 0) >= 80;
 
             return (
-              <Link key={item.id} className="qzSimpleCard" to={r.quiz(item.id)}>
+              <Link
+                key={item.id}
+                data-topic={idx % 6}
+                className="qzSimpleCard"
+                to={r.quiz(item.id)}
+              >
                 <div className="qzSimpleCardTop">
                   <span className="qzSimpleIcon">
                     <Icon size={18} />

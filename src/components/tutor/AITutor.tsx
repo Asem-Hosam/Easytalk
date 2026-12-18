@@ -9,6 +9,7 @@ import { TutorEmptyState } from "./TutorEmptyState";
 import { TutorMessageList, type TutorMessage } from "./TutorMessageList";
 import { TutorVoiceMode } from "./TutorVoiceMode";
 import { TutorInput } from "./TutorInput";
+import { TutorChatsSheet, type TutorChatSession } from "./TutorChatsSheet";
 
 export interface AITutorProps {
   lang: number;
@@ -41,7 +42,34 @@ export function AITutor({
   const [scenarioId, setScenarioId] = useState(initialTopic);
   const [mode, setMode] = useState<"voice" | "chat">("chat");
   const [autoSpeak, setAutoSpeak] = useState(true);
-  const [messages, setMessages] = useState<TutorMessage[]>([]);
+  const [chatsOpen, setChatsOpen] = useState(false);
+
+  const [chats, setChats] = useState<TutorChatSession[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("tutorChatsV1") || "[]");
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch {
+      // ignore parse errors
+    }
+    return [
+      {
+        id: `chat-${Date.now()}`,
+        title: topics[initialTopic] ?? "Free Conversation",
+        scenarioId: initialTopic,
+        lang,
+        messages: [],
+        updatedAt: Date.now(),
+      },
+    ];
+  });
+  const [activeChatId, setActiveChatId] = useState<string>(() => {
+    const savedId = localStorage.getItem("tutorActiveChatId");
+    if (savedId && chats.some((c) => c.id === savedId)) return savedId;
+    return chats[0]?.id ?? `chat-${Date.now()}`;
+  });
+  const [messages, setMessages] = useState<TutorMessage[]>(
+    () => chats.find((c) => c.id === activeChatId)?.messages ?? [],
+  );
   const [input, setInput] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
@@ -63,6 +91,94 @@ export function AITutor({
   );
   const turnIdx = messages.length % 6;
   const suggestedReply = script[turnIdx + 1] ?? script[1];
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("tutorChatsV1", JSON.stringify(chats));
+      localStorage.setItem("tutorActiveChatId", activeChatId);
+    } catch {
+      // ignore storage quota
+    }
+  }, [chats, activeChatId]);
+
+  useEffect(() => {
+    setChats((prev) =>
+      prev.map((c) => {
+        if (c.id !== activeChatId) return c;
+        const firstUser = messages.find((m) => m.user)?.text;
+        const title = firstUser
+          ? firstUser.slice(0, 36)
+          : topics[scenarioId] ?? "Free Conversation";
+        return {
+          ...c,
+          title,
+          scenarioId,
+          lang,
+          messages,
+          updatedAt: messages.length > 0 ? Date.now() : c.updatedAt,
+        };
+      }),
+    );
+  }, [messages, scenarioId, lang, activeChatId]);
+
+  function handleNewChat() {
+    conversation.current++;
+    stopPronunciation();
+    const id = `chat-${Date.now()}`;
+    const fresh: TutorChatSession = {
+      id,
+      title: topics[scenarioId] ?? "New Chat",
+      scenarioId,
+      lang,
+      messages: [],
+      updatedAt: Date.now(),
+    };
+    setChats((prev) => [fresh, ...prev]);
+    setActiveChatId(id);
+    setMessages([]);
+    setInput("");
+    setError("");
+    setChatsOpen(false);
+  }
+
+  function handleSelectChat(id: string) {
+    const found = chats.find((c) => c.id === id);
+    if (!found) return;
+    conversation.current++;
+    stopPronunciation();
+    setActiveChatId(found.id);
+    setScenarioId(found.scenarioId);
+    setMessages(found.messages);
+    setInput("");
+    setError("");
+    setChatsOpen(false);
+  }
+
+  function handleDeleteChat(id: string) {
+    const remaining = chats.filter((c) => c.id !== id);
+    if (remaining.length === 0) {
+      const freshId = `chat-${Date.now()}`;
+      const fresh: TutorChatSession = {
+        id: freshId,
+        title: topics[scenarioId] ?? "Free Conversation",
+        scenarioId,
+        lang,
+        messages: [],
+        updatedAt: Date.now(),
+      };
+      setChats([fresh]);
+      setActiveChatId(freshId);
+      setMessages([]);
+      return;
+    }
+    setChats(remaining);
+    if (id === activeChatId) {
+      const nextChat = remaining[0];
+      setActiveChatId(nextChat.id);
+      setScenarioId(nextChat.scenarioId);
+      setMessages(nextChat.messages);
+    }
+  }
 
   useEffect(() => {
     return () => {
@@ -262,6 +378,8 @@ export function AITutor({
         dark={dark}
         onToggleDark={onToggleDark}
         streak={streak}
+        onOpenChats={() => setChatsOpen(true)}
+        chatsCount={chats.length}
       />
 
       <AnimatePresence mode="wait">
@@ -316,7 +434,12 @@ export function AITutor({
               </div>
             </div>
 
-            <div className="tutorBottomWrap">
+            <motion.div
+              className="tutorBottomWrap"
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: reduced ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }}
+            >
               <div className="tutorContainer">
                 {skills}
                 <TutorInput
@@ -332,10 +455,20 @@ export function AITutor({
                   onToggleMic={toggleMic}
                 />
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <TutorChatsSheet
+        open={chatsOpen}
+        onClose={() => setChatsOpen(false)}
+        chats={chats}
+        activeChatId={activeChatId}
+        onSelectChat={handleSelectChat}
+        onNewChat={handleNewChat}
+        onDeleteChat={handleDeleteChat}
+      />
     </section>
   );
 }

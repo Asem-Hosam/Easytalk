@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Volume2, Languages, Sparkles, ChevronDown } from "lucide-react";
 import { TutorAvatar } from "./TutorAvatar";
 
@@ -22,6 +23,7 @@ export function TutorMessageList({
   playingId,
   onPlay,
 }: TutorMessageListProps) {
+  const reduced = useReducedMotion();
   const [openTranslations, setOpenTranslations] = useState<
     Record<string, boolean>
   >({});
@@ -34,16 +36,40 @@ export function TutorMessageList({
 
   return (
     <div className="tutorStream" role="log" aria-live="polite">
-      {messages.map((m) => {
-        const isPlaying = playingId === m.id;
-        const showTrans = !!openTranslations[m.id];
-        const showFeedback = !!openFeedback[m.id];
+      <AnimatePresence initial={false}>
+        {messages.map((m) => {
+          const isPlaying = playingId === m.id;
+          const showTrans = !!openTranslations[m.id];
+          const showFeedback = !!openFeedback[m.id];
 
-        return (
-          <div
-            key={m.id}
-            className={"tutorMsgRow " + (m.user ? "user" : "assistant")}
-          >
+          return (
+            <motion.div
+              key={m.id}
+              layout={reduced ? false : "position"}
+              initial={
+                reduced
+                  ? { opacity: 1 }
+                  : {
+                      opacity: 0,
+                      y: 16,
+                      x: m.user ? 14 : -12,
+                      scale: 0.96,
+                    }
+              }
+              animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              transition={
+                reduced
+                  ? { duration: 0.15 }
+                  : {
+                      type: "spring",
+                      stiffness: 360,
+                      damping: 28,
+                      mass: 0.7,
+                    }
+              }
+              className={"tutorMsgRow " + (m.user ? "user" : "assistant")}
+            >
             {!m.user && (
               <div className="tutorMsgAvatar">
                 <TutorAvatar
@@ -115,27 +141,46 @@ export function TutorMessageList({
                 )}
               </div>
 
-              {showTrans && m.translation && (
-                <div className="tutorInlineDrawer" dir="auto">
-                  {m.translation}
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {showTrans && m.translation && (
+                  <motion.div
+                    initial={reduced ? false : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="tutorInlineDrawer overflow-hidden"
+                    dir="auto"
+                  >
+                    {m.translation}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-              {showFeedback && m.feedback && (
-                <div className="tutorFeedbackDrawer" dir="auto">
-                  <p>{m.feedback}</p>
-                  {m.correction && (
-                    <div className="tutorCorrectionLine">
-                      <span>Natural phrasing:</span>{" "}
-                      <strong dir="auto">{m.correction}</strong>
-                    </div>
-                  )}
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {showFeedback && m.feedback && (
+                  <motion.div
+                    initial={reduced ? false : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="tutorFeedbackDrawer overflow-hidden"
+                    dir="auto"
+                  >
+                    <p>{m.feedback}</p>
+                    {m.correction && (
+                      <div className="tutorCorrectionLine">
+                        <span>Natural phrasing:</span>{" "}
+                        <strong dir="auto">{m.correction}</strong>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-          </div>
+          </motion.div>
         );
       })}
+      </AnimatePresence>
     </div>
   );
 }

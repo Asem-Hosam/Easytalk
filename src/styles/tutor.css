@@ -141,12 +141,13 @@
 .courseTrigger {
   display: inline-flex;
   align-items: center;
+  height: 40px;
   gap: 8px;
   background: var(--card);
   border: 1.5px solid var(--border);
   border-bottom: 4px solid var(--border);
   border-radius: 14px;
-  padding: 6px 11px;
+  padding: 0 11px;
   font-size: 14px;
   font-weight: 750;
   color: var(--foreground);
@@ -163,12 +164,13 @@
 .streakPill {
   display: inline-flex;
   align-items: center;
+  height: 40px;
   gap: 5px;
   background: var(--card);
   border: 1.5px solid var(--border);
   border-bottom: 4px solid var(--border);
   border-radius: 14px;
-  padding: 6px 11px;
+  padding: 0 11px;
   font-size: 14px;
   font-weight: 750;
   color: var(--foreground);
@@ -450,6 +452,11 @@
   display: grid;
   grid-template-columns: 80px 1fr 80px;
   align-items: center;
+}
+.tutorTopSpacer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
 }
 .tutorMainHeading {
   margin: 0;
@@ -1296,7 +1303,8 @@
 
 @media (max-width: 950px) {
   .tutorShell {
-    height: calc(100dvh - 68px);
+    height: 100dvh;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
   .tutorHeader {
     padding: 0 16px;

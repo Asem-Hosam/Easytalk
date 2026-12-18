@@ -34,6 +34,7 @@ import {
   Brain,
   User,
   Flame,
+  Gamepad2,
   Volume2,
   ChevronDown,
   Lightbulb,
@@ -44,6 +45,8 @@ import {
   Plane,
   Briefcase,
   ShoppingBag,
+  Shuffle,
+  Trophy,
   Utensils,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -84,6 +87,27 @@ const Choice = lazy(() =>
 );
 const SoundDemo = lazy(() =>
   import("./components/SoundDemo").then((m) => ({ default: m.SoundDemo })),
+);
+const PhoneMockupBasic = lazy(() => import("@/components/phone-mockups-1"));
+const PhysicsTags = lazy(() =>
+  import("@/components/reacthive/physics-tags/physics-tags").then((m) => ({
+    default: m.PhysicsTags,
+  })),
+);
+const LanyardTeam = lazy(() =>
+  import("@/components/landing/LanyardTeam").then((m) => ({
+    default: m.LanyardTeam,
+  })),
+);
+const LetterCatchGame = lazy(() =>
+  import("@/components/games/LetterCatchGame").then((m) => ({
+    default: m.LetterCatchGame,
+  })),
+);
+const LeaderboardPage = lazy(() =>
+  import("@/components/leaderboard/LeaderboardPage").then((m) => ({
+    default: m.LeaderboardPage,
+  })),
 );
 
 function useSaved<T>(key: string, initial: T): [T, (value: T) => void] {
@@ -312,10 +336,8 @@ function Landing({
             <motion.img
               className="heroArtwork"
               fetchPriority="high"
-              width={1248}
-              height={832}
-              src={dark ? "/hero-easytalk-dark.webp" : "/hero-easytalk.webp"}
-              alt="Learner wearing headphones with multilingual greetings"
+              src="/hero-hand.webp"
+              alt="Hand holding smartphone running EasyTalk AI Tutor"
               animate={reduceMotion ? undefined : { y: [0, -6, 0] }}
               transition={
                 reduceMotion
@@ -474,6 +496,30 @@ function Landing({
         </motion.div>
       </motion.section>
       <motion.section
+        id="mobile-preview"
+        className="section"
+        initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="wrap">
+          <h2>Designed for daily practice on the go</h2>
+          <p className="sectionLead">
+            Switch seamlessly between guided lessons and live AI voice conversations.
+          </p>
+        </div>
+        <Suspense
+          fallback={
+            <div role="status" className="routeLoading">
+              Loading mobile preview…
+            </div>
+          }
+        >
+          <PhoneMockupBasic />
+        </Suspense>
+      </motion.section>
+      <motion.section
         id="features"
         className="soft"
         initial={reduceMotion ? false : { opacity: 0, y: 24 }}
@@ -545,6 +591,94 @@ function Landing({
           ))}
         </div>
       </motion.section>
+      <section className="wrap section" aria-label="Interactive topics">
+        <Suspense
+          fallback={
+            <div role="status" className="routeLoading">
+              Loading topics…
+            </div>
+          }
+        >
+          <PhysicsTags
+            className="h-[380px] sm:h-[430px] rounded-3xl border-[1.5px] border-b-[5px] border-[var(--border)] bg-[var(--card)]"
+            gravity={0.95}
+            bounce={0.4}
+            tags={[
+              "Hola!",
+              "Bonjour!",
+              "Hallo!",
+              "Merhaba!",
+              "Hello!",
+              "Ordering Coffee",
+              "At the Airport",
+              "Daily Chat",
+              "Job Interview",
+              "Shopping",
+              "Pronunciation",
+              "AI Voice Tutor",
+              "Short Quizzes",
+            ]}
+            tagClassName="rounded-full px-5 py-2.5 text-sm sm:text-base font-bold border shadow-sm"
+            tagClassNames={[
+              "bg-indigo-600 text-white border-indigo-700",
+              "bg-sky-500 text-white border-sky-600",
+              "bg-emerald-500 text-white border-emerald-600",
+              "bg-rose-500 text-white border-rose-600",
+              "bg-violet-600 text-white border-violet-700",
+              "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]",
+              "bg-amber-500 text-white border-amber-600",
+              "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]",
+              "bg-indigo-500 text-white border-indigo-600",
+              "bg-pink-500 text-white border-pink-600",
+              "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]",
+              "bg-teal-500 text-white border-teal-600",
+              "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]",
+            ]}
+          >
+            <div className="pointer-events-none flex h-full flex-col items-center justify-center px-6 text-center">
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--foreground)]">
+                <span data-solid className="inline-block px-1">
+                  Real
+                </span>{" "}
+                <span data-solid className="inline-block px-1 text-[#4f46e5]">
+                  conversations
+                </span>{" "}
+                <span data-solid className="inline-block px-1">
+                  every day
+                </span>
+              </h2>
+              <p
+                data-solid
+                className="mt-3 max-w-md text-sm sm:text-base text-[var(--muted-foreground)]"
+              >
+                Grab and toss any topic — practice what matters to you.
+              </p>
+            </div>
+          </PhysicsTags>
+        </Suspense>
+      </section>
+      <motion.section
+        id="team"
+        className="wrap section"
+        initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <h2>Meet the team</h2>
+        <p className="sectionLead">
+          Drag a badge to swing it, or click to flip and view details.
+        </p>
+        <Suspense
+          fallback={
+            <div role="status" className="routeLoading">
+              Loading team…
+            </div>
+          }
+        >
+          <LanyardTeam />
+        </Suspense>
+      </motion.section>
       <footer className="siteFooter">
         <div className="wrap footerInner">
           <Logo />
@@ -589,6 +723,18 @@ function App() {
     [level, setLevel] = useSaved("level", levels[0]),
     [goal, setGoal] = useSaved("goal", "Everyday conversations"),
     [name, setName] = useSaved("learner", "Learner");
+  const [avatarUrl, setAvatarUrl] = useSaved(
+    "profileAvatar",
+    "https://api.dicebear.com/11.x/notionists/svg?seed=EasyTalk&backgroundColor=c7d2fe",
+  );
+  const avatarPresets = [
+    "https://api.dicebear.com/11.x/notionists/svg?seed=EasyTalk&backgroundColor=c7d2fe",
+    "https://api.dicebear.com/11.x/notionists/svg?seed=Ase&hairVariant=hat&hairProbability=100&backgroundColor=ffb703",
+    "https://api.dicebear.com/11.x/notionists/svg?seed=Learner2&backgroundColor=bae6fd",
+    "https://api.dicebear.com/11.x/notionists/svg?seed=Polyglot&backgroundColor=bbf7d0",
+    "https://api.dicebear.com/11.x/notionists/svg?seed=Speaker&backgroundColor=fbcfe8",
+    "https://api.dicebear.com/11.x/notionists/svg?seed=Fluent&backgroundColor=ddd6fe",
+  ];
   const { pathname } = useLocation(),
     go = useNavigate();
   const [pendingLanguage, selectLanguage] = useState<number | null>(null);
@@ -667,7 +813,7 @@ function App() {
           }}
         >
           <Flag i={lang} />
-          <span>{courses.length}</span>
+          <span className="courseCount">{courses.length}</span>
           <span className="courseFromTag">{nativeInfo.nativeName}</span>
           <ChevronDown size={14} />
         </button>
@@ -1039,16 +1185,66 @@ function App() {
     <div className="shell">
       <aside className="desktopAside">
         <Logo />
-        {nav.map(([label, I, path]) => (
-          <Link
-            key={path}
-            className={pathname.startsWith(path) ? "selected" : ""}
-            to={path}
-          >
-            <I />
-            {label}
-          </Link>
-        ))}
+        {nav.map(([label, I, path], idx) => {
+          const bgMatch =
+            path === r.profile
+              ? avatarUrl.match(/backgroundColor=([0-9a-fA-F]{6})/)
+              : null;
+          const profileVars = bgMatch
+            ? ({
+                "--nav-bg": `#${bgMatch[1]}`,
+                "--nav-edge": `color-mix(in srgb, #${bgMatch[1]} 72%, black)`,
+                "--nav-fg": "#18181b",
+              } as React.CSSProperties)
+            : undefined;
+          return (
+            <Link
+              key={path}
+              data-nav={idx}
+              style={profileVars}
+              className={pathname.startsWith(path) ? "selected" : ""}
+              to={path}
+            >
+              {path === r.profile && avatarUrl ? (
+                <span className="navIconBadge navIconBadge--avatar">
+                  <img
+                    src={avatarUrl}
+                    alt=""
+                    className="h-full w-full rounded-full object-cover"
+                  />
+                </span>
+              ) : (
+                <span className="navIconBadge">
+                  <I />
+                </span>
+              )}
+              {label}
+            </Link>
+          );
+        })}
+        <div className="px-3.5 pt-4 pb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">
+          Games
+        </div>
+        <Link
+          data-nav={5}
+          className={pathname.startsWith(r.letterCatch) ? "selected" : ""}
+          to={r.letterCatch}
+        >
+          <span className="navIconBadge">
+            <Gamepad2 />
+          </span>
+          Letter Catch
+        </Link>
+        <Link
+          data-nav={6}
+          className={pathname.startsWith(r.leaderboard) ? "selected" : ""}
+          to={r.leaderboard}
+        >
+          <span className="navIconBadge">
+            <Trophy />
+          </span>
+          Leaderboards
+        </Link>
         <button
           type="button"
           className="asideThemeBtn"
@@ -1120,6 +1316,27 @@ function App() {
                 }
               />
               <Route
+                path={r.letterCatch}
+                element={<LetterCatchGame lang={lang} nativeLang={nativeLang} />}
+              />
+              <Route
+                path={r.leaderboard}
+                element={
+                  <LeaderboardPage
+                    lang={lang}
+                    name={name}
+                    avatarUrl={avatarUrl}
+                    completedLessons={
+                      (
+                        JSON.parse(
+                          localStorage.getItem("progress" + lang) || "[]",
+                        ) as number[]
+                      ).filter((p) => p === 100).length
+                    }
+                  />
+                }
+              />
+              <Route
                 path={r.profile}
                 element={
                   <div className="pfLayout">
@@ -1128,8 +1345,55 @@ function App() {
 
                       <div className="pfAvatarBlock">
                         <span className="pfAvatarLabel">Avatar</span>
-                        <div className="pfAvatarRing">
-                          <span>{(name || "L").slice(0, 2).toUpperCase()}</span>
+                        <div className="pfAvatarRow">
+                          <div className="pfAvatarRing">
+                            <img src={avatarUrl} alt={name || "Profile avatar"} />
+                          </div>
+                          <div className="pfAvatarPicker">
+                            <div className="pfAvatarGrid">
+                              {avatarPresets.map((url, idx) => (
+                                <button
+                                  key={url}
+                                  type="button"
+                                  aria-label={`Choose avatar ${idx + 1}`}
+                                  aria-pressed={avatarUrl === url}
+                                  className={
+                                    "pfAvatarOption" +
+                                    (avatarUrl === url ? " active" : "")
+                                  }
+                                  onClick={() => setAvatarUrl(url)}
+                                >
+                                  <img src={url} alt="" />
+                                </button>
+                              ))}
+                              <button
+                                type="button"
+                                className="pfAvatarShuffle"
+                                aria-label="Random DiceBear avatar"
+                                title="Randomize avatar"
+                                onClick={() => {
+                                  const bgs = [
+                                    "c7d2fe",
+                                    "bae6fd",
+                                    "ffb703",
+                                    "bbf7d0",
+                                    "fbcfe8",
+                                    "ddd6fe",
+                                  ];
+                                  const bg =
+                                    bgs[Math.floor(Math.random() * bgs.length)];
+                                  const seed = Math.random()
+                                    .toString(36)
+                                    .slice(2, 9);
+                                  setAvatarUrl(
+                                    `https://api.dicebear.com/11.x/notionists/svg?seed=${seed}&backgroundColor=${bg}`,
+                                  );
+                                }}
+                              >
+                                <Shuffle size={15} />
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       </div>
 
@@ -1210,7 +1474,26 @@ function App() {
           </Suspense>
         </motion.div>
       </main>
-      <MobileBottomNav items={nav} />
+      <MobileBottomNav
+        avatarUrl={avatarUrl}
+        items={[
+          ["Dashboard", LayoutGrid, r.dashboard],
+          ["Lessons", BookOpen, r.lessons],
+          ["Quizzes", Brain, r.quizzes],
+          ["Games", Gamepad2, r.letterCatch],
+          ["Profile", User, r.profile],
+        ]}
+      />
+      {pathname !== r.chat && pathname !== r.letterCatch && (
+        <Link
+          to={r.chat}
+          className="mobileTutorFab"
+          aria-label="Open AI Tutor"
+        >
+          <MessageCircle size={18} />
+          <span>AI Tutor</span>
+        </Link>
+      )}
     </div>
   );
 }

@@ -1,7 +1,9 @@
 import { Choice } from "@/components/ui/Choice";
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
   ChevronDown,
   Check,
   Volume2,
@@ -11,7 +13,9 @@ import {
   Sun,
   AudioLines,
   MessageSquare,
+  MessagesSquare,
 } from "lucide-react";
+import { routes as r } from "@/config/laravelRoutes";
 import { names, nativeLanguages } from "@/data";
 import {
   TUTOR_SCENARIOS,
@@ -31,6 +35,8 @@ export interface TutorHeaderProps {
   dark: boolean;
   onToggleDark: () => void;
   streak: number;
+  onOpenChats: () => void;
+  chatsCount: number;
 }
 
 const CATEGORIES: SkillCategory[] = [
@@ -52,7 +58,10 @@ export function TutorHeader({
   dark,
   onToggleDark,
   streak,
+  onOpenChats,
+  chatsCount,
 }: TutorHeaderProps) {
+  const navigate = useNavigate();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const headerRef = useRef<HTMLDivElement>(null);
 
@@ -81,10 +90,35 @@ export function TutorHeader({
   }, []);
 
   return (
-    <header ref={headerRef} className="tutorHeaderCentered">
+    <motion.header
+      ref={headerRef}
+      className="tutorHeaderCentered"
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    >
       {/* Row 1: Centered Title + Compact Top-Right Utility Controls */}
       <div className="tutorTopTitleRow">
-        <div className="tutorTopSpacer" />
+        <div className="tutorTopSpacer" style={{ gap: 8 }}>
+          <button
+            type="button"
+            className="tutor2dIconBtn"
+            aria-label="Back out of AI Tutor"
+            title="Back"
+            onClick={() => navigate(r.dashboard)}
+          >
+            <ArrowLeft size={16} />
+          </button>
+          <button
+            type="button"
+            className="tutor2dIconBtn"
+            aria-label={`Open chats (${chatsCount})`}
+            title="Chats"
+            onClick={onOpenChats}
+          >
+            <MessagesSquare size={16} />
+          </button>
+        </div>
         <h1 className="tutorMainHeading">AI Tutor</h1>
         <div className="tutorTopUtilities">
           <button
@@ -189,7 +223,7 @@ export function TutorHeader({
           <span>Voice</span>
         </button>
       </div>
-    </header>
+    </motion.header>
   );
 }
 export function TutorSkills({

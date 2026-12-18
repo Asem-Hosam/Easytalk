@@ -324,11 +324,115 @@
 }
 
 .duoPathTrack {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 26px;
   padding: 18px 0;
+}
+.duoLandmarksLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.duoRopeSvg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 520px;
+  height: 100%;
+  overflow: visible;
+  z-index: 0;
+}
+.duoLandmarkCard {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  z-index: 2;
+}
+.duoPinnedSticker {
+  transform-origin: 50% 10px;
+}
+.duoPushPin {
+  width: 28px;
+  height: 33px;
+  margin-bottom: -16px;
+  z-index: 3;
+}
+.duoStickerImg {
+  max-height: 104px;
+  max-width: 104px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  filter:
+    drop-shadow(2px 0 0 #ffffff)
+    drop-shadow(-2px 0 0 #ffffff)
+    drop-shadow(0 2px 0 #ffffff)
+    drop-shadow(0 -2px 0 #ffffff)
+    drop-shadow(0 10px 16px rgba(15, 23, 42, 0.26));
+}
+.duoLandmarkCard:hover .duoStickerImg {
+  transform: scale(1.07);
+}
+.duoLandmarkRightTop {
+  top: 106px;
+  left: calc(50% + 92px);
+}
+.duoLandmarkLeftMid {
+  top: 332px;
+  right: calc(50% + 92px);
+}
+.duoLandmarkRightBottom {
+  top: 554px;
+  left: calc(50% + 92px);
+}
+.duoLandmarkCaption {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-bottom-width: 3px;
+  border-radius: 9999px;
+  padding: 2.5px 9px;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.94);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.duoLandmarkCard:hover .duoLandmarkCaption {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+@media (max-width: 560px) {
+  .duoRopeSvg {
+    width: 360px;
+  }
+  .duoStickerImg {
+    max-height: 76px;
+    max-width: 76px;
+  }
+  .duoLandmarkRightTop {
+    left: calc(50% + 66px);
+  }
+  .duoLandmarkLeftMid {
+    right: calc(50% + 66px);
+  }
+  .duoLandmarkRightBottom {
+    left: calc(50% + 66px);
+  }
 }
 @keyframes lessonArrival {
   from {

@@ -833,21 +833,51 @@
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
 }
+.qzSimpleCard[data-topic="0"] {
+  --qz-accent: #4f46e5;
+  --qz-edge: #3730a3;
+}
+.qzSimpleCard[data-topic="1"] {
+  --qz-accent: #0284c7;
+  --qz-edge: #0369a1;
+}
+.qzSimpleCard[data-topic="2"] {
+  --qz-accent: #10b981;
+  --qz-edge: #047857;
+}
+.qzSimpleCard[data-topic="3"] {
+  --qz-accent: #ec4899;
+  --qz-edge: #be185d;
+}
+.qzSimpleCard[data-topic="4"] {
+  --qz-accent: #f59e0b;
+  --qz-edge: #b45309;
+}
+.qzSimpleCard[data-topic="5"] {
+  --qz-accent: #7c3aed;
+  --qz-edge: #5b21b6;
+}
 .qzSimpleCard {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 20px;
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--card);
   border: 1.5px solid var(--border);
-  border-bottom: 4px solid var(--border);
+  border-bottom: 6px solid var(--border);
   transition:
+    transform 140ms ease,
     border-color 160ms ease,
-    transform 0.1s ease;
+    border-bottom-width 120ms ease;
 }
 .qzSimpleCard:hover {
+  transform: translateY(-2px);
   border-color: var(--primary);
+}
+.qzSimpleCard:active {
+  transform: translateY(3px);
+  border-bottom-width: 3px;
 }
 .qzSimpleCardTop {
   display: flex;
@@ -855,13 +885,14 @@
   gap: 10px;
 }
 .qzSimpleIcon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
   display: grid;
   place-items: center;
-  background: var(--muted);
-  color: var(--foreground);
+  background: var(--qz-accent, var(--primary));
+  color: #ffffff;
+  border-bottom: 3px solid var(--qz-edge, #3730a3);
   flex: none;
 }
 .qzSimpleMeta {

@@ -130,7 +130,7 @@
   align-items: center;
   justify-content: space-between;
   padding-top: 10px;
-  border-top: 1px solid #edf1fa;
+  border-top: 1px solid var(--border);
   font-size: 13.5px;
   color: var(--muted-foreground);
 }
@@ -243,17 +243,69 @@
   font-weight: 700;
   color: var(--foreground);
 }
+.pfAvatarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
 .pfAvatarRing {
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  border: 2px dashed color-mix(in srgb, var(--primary) 45%, var(--border));
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
-  color: var(--primary);
+  width: 82px;
+  height: 82px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  border-bottom: 4px solid var(--border);
+  background: var(--card);
+  overflow: hidden;
   display: grid;
   place-items: center;
-  font-size: 24px;
-  font-weight: 800;
+  flex: none;
+}
+.pfAvatarRing img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pfAvatarPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pfAvatarGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pfAvatarOption,
+.pfAvatarShuffle {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  border-bottom: 3px solid var(--border);
+  background: var(--card);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: var(--foreground);
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+.pfAvatarOption img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pfAvatarOption:hover,
+.pfAvatarShuffle:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+.pfAvatarOption.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 24%, transparent);
 }
 .pfFormStack {
   display: flex;

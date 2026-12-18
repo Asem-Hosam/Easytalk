@@ -93,17 +93,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 0;
 }
 .heroArtwork {
-  width: 100%;
-  max-width: 560px;
+  position: relative;
+  z-index: 1;
+  width: auto;
+  max-width: 100%;
+  max-height: 550px;
   height: auto;
   display: block;
-  border-radius: 20px;
   object-fit: contain;
 }
 .voiceBar {
+  position: relative;
+  z-index: 2;
+  margin-top: -78px;
   width: 100%;
   max-width: 500px;
   background: #f7f9fc;
@@ -333,7 +338,11 @@ h3 {
     font-size: 14px;
     padding: 12px 18px;
   }
+  .heroArtwork {
+    max-height: 440px;
+  }
   .voiceBar {
+    margin-top: -56px;
     padding: 14px;
   }
   .voiceBarTop {
