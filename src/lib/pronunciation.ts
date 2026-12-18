@@ -67,6 +67,81 @@ type Request = {
 };
 type Provider = (request: Request) => Promise<void>;
 
+const VOICE_BASE = (
+  import.meta.env.VITE_VOICE_SERVER_URL || "/voice-api"
+).replace(/\/+$/, "");
+
+const LOCALE_NORMALIZATION: Record<string, string> = {
+  tr: "tr-TR",
+  es: "es-ES",
+  fr: "fr-FR",
+  de: "de-DE",
+  ar: "ar-SA",
+};
+
+export function stripEmojisForSpeech(text: string): string {
+  return text
+    .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D]/gu, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+export function normalizeTargetLocale(locale: string): string {
+  const clean = locale.replace(/_/g, "-").trim();
+  const base = clean.split("-")[0].toLowerCase();
+  if (base === "en") {
+    return clean.toLowerCase() === "en-gb" ? "en-GB" : clean || "en-US";
+  }
+  return LOCALE_NORMALIZATION[base] ?? clean;
+}
+
+async function loadBrowserVoices(
+  synth: SpeechSynthesis,
+  signal: AbortSignal,
+): Promise<SpeechSynthesisVoice[]> {
+  const existing = synth.getVoices();
+  if (existing.length > 0) return existing;
+
+  if (!synth.addEventListener) return synth.getVoices();
+
+  await new Promise<void>((resolve) => {
+    function ready() {
+      clearTimeout(timeout);
+      synth.removeEventListener("voiceschanged", ready);
+      signal.removeEventListener("abort", ready);
+      resolve();
+    }
+    const timeout = window.setTimeout(ready, 1500);
+    synth.addEventListener("voiceschanged", ready);
+    signal.addEventListener("abort", ready);
+  });
+
+  return synth.getVoices();
+}
+
+export function pickNativeVoice(
+  voices: SpeechSynthesisVoice[],
+  rawLocale: string,
+): SpeechSynthesisVoice | undefined {
+  const target = normalizeTargetLocale(rawLocale).toLowerCase();
+  const targetBase = target.split("-")[0];
+
+  const normalized = voices.map((v) => ({
+    voice: v,
+    lang: v.lang.replace(/_/g, "-").toLowerCase(),
+  }));
+
+  // 1. Exact locale match (e.g. tr-tr, en-gb, en-us, es-es, fr-fr, de-de, ar-sa)
+  const exact = normalized.find((v) => v.lang === target);
+  if (exact) return exact.voice;
+
+  // 2. Same base language only (e.g. tr -> tr-*, never fall back to en-*)
+  const sameLang = normalized.find(
+    (v) => v.lang.split("-")[0] === targetBase,
+  );
+  return sameLang?.voice;
+}
+
 const deviceVoice: Provider = async ({
   text,
   locale,
@@ -76,37 +151,21 @@ const deviceVoice: Provider = async ({
 }) => {
   const synth = window.speechSynthesis;
   if (!synth) throw Error("Speech synthesis unavailable");
-  if (
-    !locale.startsWith("en") &&
-    !synth.getVoices().length &&
-    synth.addEventListener
-  ) {
-    await new Promise<void>((resolve) => {
-      function ready() {
-        clearTimeout(timeout);
-        synth.removeEventListener("voiceschanged", ready);
-        signal.removeEventListener("abort", ready);
-        resolve();
-      }
-      const timeout = window.setTimeout(ready, 800);
-      synth.addEventListener("voiceschanged", ready);
-      signal.addEventListener("abort", ready);
-    });
-  }
+
+  const targetLocale = normalizeTargetLocale(locale);
+  const voices = await loadBrowserVoices(synth, signal);
   if (signal.aborted) return;
+
+  const voice = pickNativeVoice(voices, targetLocale);
+  // Never read foreign-language text (e.g. Turkish) using an English or mismatched voice.
+  if (!voice) {
+    throw Error(`No native browser voice available for ${targetLocale}`);
+  }
+
   return new Promise<void>((resolve, reject) => {
     const utterance = new SpeechSynthesisUtterance(text);
-    const voices = synth.getVoices();
-    const match = voices.find(
-      (v) => v.lang.replace("_", "-").toLowerCase() === locale.toLowerCase(),
-    );
-    utterance.lang = locale;
-    const regionalFallback = voices.find(
-      (v) => v.lang.split(/[-_]/)[0] === locale.split("-")[0],
-    );
-    const voice = match ?? regionalFallback;
-    if (!voice && (voices.length || !locale.startsWith("en"))) return reject();
-    if (voice) utterance.voice = voice;
+    utterance.voice = voice;
+    utterance.lang = voice.lang || targetLocale;
     utterance.rate = rate;
     utterance.onstart = started;
     utterance.onend = () => resolve();
@@ -121,6 +180,35 @@ const deviceVoice: Provider = async ({
     );
     synth.speak(utterance);
   });
+};
+
+const localServerVoice: Provider = async ({
+  text,
+  locale,
+  rate,
+  signal,
+  started,
+}) => {
+  const targetLocale = normalizeTargetLocale(locale);
+  const res = await fetch(`${VOICE_BASE}/tts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text,
+      locale: targetLocale,
+      speed: rate,
+    }),
+    signal,
+  });
+  if (!res.ok) throw Error(`Local TTS unavailable (${res.status})`);
+  const blob = await res.blob();
+  if (signal.aborted) throw Error("Aborted");
+  const url = URL.createObjectURL(blob);
+  try {
+    await playClip(url, { rate: 0.92, signal, started });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 };
 
 const dictionaryVoice: Provider = async ({
@@ -201,7 +289,7 @@ export async function playPronunciation(
   source = "practice",
 ) {
   stopPronunciation();
-  text = text.trim();
+  text = stripEmojisForSpeech(text.trim());
   if (!text) {
     onEnd?.(false);
     return;
@@ -234,7 +322,7 @@ export async function playPronunciation(
   session.signal.addEventListener("abort", () => clearTimeout(timer), {
     once: true,
   });
-  const providers = [deviceVoice];
+  const providers = [deviceVoice, localServerVoice];
   if (Object.hasOwn(packs, locale.split("-")[0]))
     providers.unshift(lessonVoice);
   // Only send curated English words to the public dictionary, never tutor messages.

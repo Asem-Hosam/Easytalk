@@ -15,22 +15,24 @@ export interface TutorMessage {
 export interface TutorMessageListProps {
   messages: TutorMessage[];
   playingId: string | null;
+  userAvatarUrl?: string;
   onPlay: (id: string, text: string, rate?: number) => void;
 }
 
 export function TutorMessageList({
   messages,
   playingId,
+  userAvatarUrl,
   onPlay,
 }: TutorMessageListProps) {
   const reduced = useReducedMotion();
-  const [openTranslations, setOpenTranslations] = useState<
+  const [hiddenTranslations, setHiddenTranslations] = useState<
     Record<string, boolean>
   >({});
   const [openFeedback, setOpenFeedback] = useState<Record<string, boolean>>({});
 
   const toggleTranslation = (id: string) =>
-    setOpenTranslations((p) => ({ ...p, [id]: !p[id] }));
+    setHiddenTranslations((p) => ({ ...p, [id]: !p[id] }));
   const toggleFeedback = (id: string) =>
     setOpenFeedback((p) => ({ ...p, [id]: !p[id] }));
 
@@ -39,7 +41,7 @@ export function TutorMessageList({
       <AnimatePresence initial={false}>
         {messages.map((m) => {
           const isPlaying = playingId === m.id;
-          const showTrans = !!openTranslations[m.id];
+          const showTrans = Boolean(m.translation) && !hiddenTranslations[m.id];
           const showFeedback = !!openFeedback[m.id];
 
           return (
@@ -81,7 +83,7 @@ export function TutorMessageList({
 
             <div className={"tutorBubble " + (m.user ? "user" : "assistant")}>
               <p className="tutorBubbleText" dir="auto">
-                {m.text}
+                {m.text || (!m.user ? "…" : "")}
               </p>
 
               <div className="tutorBubbleActions">
@@ -177,6 +179,16 @@ export function TutorMessageList({
                 )}
               </AnimatePresence>
             </div>
+
+            {m.user && userAvatarUrl && (
+              <div className="tutorMsgAvatar">
+                <img
+                  src={userAvatarUrl}
+                  alt="You"
+                  className="size-8 rounded-full object-cover border border-[var(--t-border)]"
+                />
+              </div>
+            )}
           </motion.div>
         );
       })}

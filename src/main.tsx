@@ -1312,6 +1312,7 @@ function App() {
                     streak={topStreak}
                     dark={dark}
                     onToggleDark={() => setDark(!dark)}
+                    avatarUrl={avatarUrl}
                   />
                 }
               />

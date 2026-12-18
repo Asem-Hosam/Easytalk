@@ -1,5 +1,10 @@
 node_modules
 dist
 .env*
+!.env.example
 *.log
 .check*
+voice_server/.venv/
+voice_server/kokoro_models/
+voice_server/piper_models/
+voice_server/__pycache__/

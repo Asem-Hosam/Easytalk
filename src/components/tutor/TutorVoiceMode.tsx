@@ -14,6 +14,7 @@ export interface TutorVoiceModeProps {
   micStatus: string;
   transcript: string;
   recSeconds: number;
+  audioLevel?: number;
   error: string;
   onToggleMic: () => void;
   onSwitchToChat: () => void;
@@ -29,6 +30,7 @@ export function TutorVoiceMode({
   micStatus,
   transcript,
   recSeconds,
+  audioLevel,
   error,
   onToggleMic,
   onSwitchToChat,
@@ -60,10 +62,15 @@ export function TutorVoiceMode({
     <div className="tutorVoiceStage">
       <div className="tutorVoiceCenter">
         <div className="tutorVoiceHaloStage">
-          <TutorAvatar size="xl" state={state} />
+          <TutorAvatar size="xl" state={state} level={audioLevel} />
           {state !== "idle" && state !== "error" && (
             <div className="tutorVoiceWave">
-              <AIVoiceVisualizer size="md" bars={9} state={visState} />
+              <AIVoiceVisualizer
+                size="md"
+                bars={9}
+                state={visState}
+                level={audioLevel && audioLevel > 0 ? audioLevel : undefined}
+              />
             </div>
           )}
         </div>

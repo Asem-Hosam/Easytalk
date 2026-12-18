@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { createDictation, type Recording } from "@/lib/dictation";
-import { api, backend } from "@/config/laravelRoutes";
-import { locales, names, topics } from "@/data";
+import { streamOllamaChat } from "@/lib/ollamaTutor";
+import { createTutorSpeaker, startVoiceCapture } from "@/lib/voicePipeline";
+import { levels, locales, names, topics } from "@/data";
 import { getScenarioDialogue } from "./scenarios";
 import { TutorHeader, TutorSkills } from "./TutorHeader";
 import { TutorEmptyState } from "./TutorEmptyState";
@@ -20,9 +21,8 @@ export interface AITutorProps {
   streak: number;
   dark: boolean;
   onToggleDark: () => void;
+  avatarUrl?: string;
 }
-
-import { playPronunciation, stopPronunciation } from "@/lib/pronunciation";
 
 export function AITutor({
   lang,
@@ -33,6 +33,7 @@ export function AITutor({
   streak,
   dark,
   onToggleDark,
+  avatarUrl,
 }: AITutorProps) {
   const topicParam = new URLSearchParams(location.search).get("topic");
   const initialTopic =
@@ -82,9 +83,24 @@ export function AITutor({
 
   const [dictation] = useState(createDictation);
   const recording = useRef<Recording | null>(null);
+  const streamAbort = useRef<AbortController | null>(null);
+  const [audioLevel, setAudioLevel] = useState(0);
+  const [isAiSpeaking, setIsAiSpeaking] = useState(false);
+  const speakerRef = useRef<ReturnType<typeof createTutorSpeaker> | null>(null);
+  if (!speakerRef.current) {
+    speakerRef.current = createTutorSpeaker({
+      onSpeakingChange(speaking) {
+        setIsAiSpeaking(speaking);
+        if (!speaking) setPlayingId(null);
+      },
+      onAmplitude(level) {
+        setAudioLevel(level);
+      },
+    });
+  }
   const [transcript, setTranscript] = useState("");
   const [micStatus, setMicStatus] = useState("");
-  const { script, translation, scenario } = getScenarioDialogue(
+  const { script, scenario } = getScenarioDialogue(
     scenarioId,
     lang,
     nativeLang,
@@ -121,9 +137,17 @@ export function AITutor({
     );
   }, [messages, scenarioId, lang, activeChatId]);
 
+  function stopAllSpeech() {
+    streamAbort.current?.abort();
+    streamAbort.current = null;
+    speakerRef.current?.stop();
+    setPlayingId(null);
+    setAudioLevel(0);
+  }
+
   function handleNewChat() {
     conversation.current++;
-    stopPronunciation();
+    stopAllSpeech();
     const id = `chat-${Date.now()}`;
     const fresh: TutorChatSession = {
       id,
@@ -145,7 +169,7 @@ export function AITutor({
     const found = chats.find((c) => c.id === id);
     if (!found) return;
     conversation.current++;
-    stopPronunciation();
+    stopAllSpeech();
     setActiveChatId(found.id);
     setScenarioId(found.scenarioId);
     setMessages(found.messages);
@@ -185,7 +209,8 @@ export function AITutor({
       conversation.current++;
       recording.current?.cancel();
       dictation.release();
-      stopPronunciation();
+      streamAbort.current?.abort();
+      speakerRef.current?.stop();
     };
   }, []);
 
@@ -206,81 +231,94 @@ export function AITutor({
   }, [isRecording]);
 
   function handlePlay(id: string, text: string, rate = 0.94) {
+    if (playingId === id && speakerRef.current?.isSpeaking()) {
+      speakerRef.current.stop();
+      setPlayingId(null);
+      return;
+    }
+    speakerRef.current?.stop();
     setPlayingId(id);
-    playPronunciation(text, lang, rate, () => setPlayingId(null), "tutor");
+    speakerRef.current?.enqueue(text, lang, rate);
   }
 
   async function sendMessage(raw: string) {
     const value = raw.trim();
     if (!value || busy || recording.current) return;
     const version = conversation.current;
+    stopAllSpeech();
     setBusy(true);
     setError("");
-
-    const expected = script[turnIdx + 1] ?? script[1];
-    const isClose =
-      value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "") ===
-      expected.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
     const userMsg: TutorMessage = {
       id: `u-${Date.now()}`,
       user: true,
       text: value,
-      feedback: isClose
-        ? "Great phrasing — that sounds very natural."
-        : "Your meaning is clear. Here’s an even more natural way to say it:",
-      correction: isClose ? undefined : expected,
+    };
+    const aiId = `a-${Date.now() + 1}`;
+    const aiPlaceholder: TutorMessage = {
+      id: aiId,
+      text: "",
     };
 
+    const historySnapshot = [...messages];
+    setMessages((prev) => [...prev, userMsg, aiPlaceholder]);
+    setInput("");
+
+    const controller = new AbortController();
+    streamAbort.current = controller;
+    const shouldSpeak = autoSpeak || mode === "voice";
+    const proficiencyLevel = (() => {
+      try {
+        return JSON.parse(localStorage.getItem("level") || "null") || levels[0];
+      } catch {
+        return localStorage.getItem("level") || levels[0];
+      }
+    })();
+    const targetLanguage = names[lang] ?? "English";
+    const nativeLanguage = names[nativeLang] ?? "English";
+
     try {
-      const replyData = backend
-        ? await api<{ text: string; translation?: string }>("/chat", {
-            messages,
-            message: value,
-            language: locales[lang],
-            topic: topics[scenarioId % 3] ?? scenario.title,
-          })
-        : await new Promise<{ text: string; translation?: string }>((res) =>
-            window.setTimeout(
-              () =>
-                res({
-                  text: script[(turnIdx + 2) % 6],
-                  translation: translation[(turnIdx + 2) % 6],
-                }),
-              450,
+      const finalReply = await streamOllamaChat({
+        userMessage: value,
+        history: historySnapshot,
+        targetLanguage,
+        targetLocale: locales[lang] ?? "en-US",
+        nativeLanguage,
+        proficiencyLevel,
+        scenario,
+        signal: controller.signal,
+        onToken({ text, translation }) {
+          if (version !== conversation.current) return;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === aiId ? { ...m, text, translation } : m,
             ),
           );
+        },
+        onSentence(sentence) {
+          if (version !== conversation.current || !shouldSpeak) return;
+          setPlayingId(aiId);
+          speakerRef.current?.enqueue(sentence, lang, 0.96);
+        },
+      });
 
       if (version !== conversation.current) return;
-      const aiMsg: TutorMessage = {
-        id: `a-${Date.now()}`,
-        text: replyData.text,
-        translation: replyData.translation,
-      };
-
-      setMessages((prev) => [...prev, userMsg, aiMsg]);
-      setInput("");
-
-      if (autoSpeak) {
-        handlePlay(aiMsg.id, aiMsg.text, 0.94);
+      if (!finalReply) {
+        setMessages((prev) => prev.filter((m) => m.id !== aiId));
       }
     } catch (e) {
-      if (version === conversation.current) setError(String(e));
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      if (version === conversation.current) {
+        setMessages((prev) => prev.filter((m) => m.id !== aiId || m.text.length > 0));
+        setError(e instanceof Error ? e.message : String(e));
+      }
     } finally {
+      if (streamAbort.current === controller) streamAbort.current = null;
       if (version === conversation.current) setBusy(false);
     }
   }
 
-  function toggleMic() {
-    if (recording.current) {
-      recording.current.stop();
-      return;
-    }
-    if (busy) return;
-    stopPronunciation();
-    setPlayingId(null);
-    setError("");
-    setTranscript("");
+  function startMicCapture() {
     const draft = input.trimEnd();
     const combine = (text: string) => [draft, text].filter(Boolean).join(" ");
 
@@ -289,9 +327,10 @@ export function AITutor({
       recording.current = null;
       setIsRecording(false);
       setMicStatus("");
+      setAudioLevel(0);
     };
-    recording.current = dictation.start({
-      locale: locales[lang],
+    recording.current = startVoiceCapture(dictation, {
+      locale: locales[lang] ?? "en-US",
       listening() {
         setIsRecording(true);
         setMicStatus("");
@@ -303,6 +342,9 @@ export function AITutor({
       status(message) {
         setMicStatus(message);
         setIsRecording(false);
+      },
+      amplitude(level) {
+        setAudioLevel(level);
       },
       error(message) {
         finish();
@@ -316,6 +358,24 @@ export function AITutor({
         else setInput(combine(text));
       },
     });
+  }
+
+  function toggleMic() {
+    if (recording.current) {
+      recording.current.stop();
+      return;
+    }
+    if (busy) return;
+    const wasSpeaking = Boolean(speakerRef.current?.isSpeaking() || playingId);
+    stopAllSpeech();
+    setError("");
+    setTranscript("");
+    if (wasSpeaking) {
+      // Brief echo-guard delay so the mic never captures trailing AI speaker audio
+      window.setTimeout(startMicCapture, 120);
+    } else {
+      startMicCapture();
+    }
   }
 
   function cancelRecording() {
@@ -340,8 +400,7 @@ export function AITutor({
     setMessages([]);
     setInput("");
     setError("");
-    stopPronunciation();
-    setPlayingId(null);
+    stopAllSpeech();
   }
 
   const tutorState: "idle" | "listening" | "processing" | "speaking" | "error" =
@@ -349,13 +408,21 @@ export function AITutor({
       ? "listening"
       : busy || micStatus
         ? "processing"
-        : playingId
+        : isAiSpeaking || playingId
           ? "speaking"
           : error
             ? "error"
             : "idle";
 
   const languageName = names[lang]?.split(" ")[0] ?? "English";
+  const resolvedUserAvatar = (() => {
+    if (avatarUrl) return avatarUrl;
+    try {
+      return JSON.parse(localStorage.getItem("avatarUrl") || "null") || "";
+    } catch {
+      return localStorage.getItem("avatarUrl") || "";
+    }
+  })();
   const lastAiMessage = [...messages].reverse().find((m) => !m.user);
 
   const skills = (
@@ -401,6 +468,7 @@ export function AITutor({
               transcript={transcript}
               micStatus={micStatus}
               recSeconds={recSeconds}
+              audioLevel={audioLevel}
               error={error}
               onToggleMic={toggleMic}
               onSwitchToChat={() => switchMode("chat")}
@@ -428,6 +496,7 @@ export function AITutor({
                   <TutorMessageList
                     messages={messages}
                     playingId={playingId}
+                    userAvatarUrl={resolvedUserAvatar}
                     onPlay={handlePlay}
                   />
                 )}

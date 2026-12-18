@@ -32,14 +32,14 @@ const Iphone15Pro: React.FC<Iphone15ProProps> = ({
             {/* Native HTML screen layer for crisp HiDPI rendering (avoids SVG foreignObject pixelation) */}
             {src && (
                 <div
-                    className="absolute overflow-hidden bg-[#101014]"
+                    className="absolute overflow-hidden bg-[#101014] pointer-events-none"
                     style={{
                         left: "4.91%",
                         top: "2.18%",
                         width: "89.95%",
                         height: "95.63%",
                         borderRadius: "14.3% / 6.6%",
-                        zIndex: 1,
+                        zIndex: 20,
                     }}
                 >
                     <img
