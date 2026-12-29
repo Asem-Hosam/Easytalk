@@ -1,6 +1,6 @@
 import type { TutorMessage } from "@/components/tutor/TutorMessageList";
 import type { TutorScenario } from "@/components/tutor/scenarios";
-import { getOllamaBaseUrl } from "@/config/laravelRoutes";
+import { getOllamaBaseUrl, tutorHeaders } from "@/config/laravelRoutes";
 
 const OLLAMA_MODEL =
   import.meta.env.VITE_OLLAMA_MODEL || "qwen3:4b-instruct";
@@ -108,7 +108,7 @@ export async function streamOllamaChat({
   try {
     res = await fetch(`${ollamaBase}/api/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...tutorHeaders(ollamaBase) },
       body: JSON.stringify({
         model: OLLAMA_MODEL,
         messages: chatMessages,
@@ -125,11 +125,16 @@ export async function streamOllamaChat({
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     throw new Error(
-      "Could not reach local Ollama server at http://localhost:11434. Make sure Ollama is running.",
+      /^https?:/i.test(ollamaBase)
+        ? "Tutor connection failed. Check your network or open the latest demo link."
+        : "Tutor unavailable. Check the server connection or open the demo link.",
     );
   }
 
   if (!res.ok) {
+    if (res.status === 429) throw new Error("Tutor is busy. Please try again shortly.");
+    if (res.status === 404 || res.status >= 500)
+      throw new Error("Tutor offline. Check the server or open the latest demo link.");
     const detail = await res.text().catch(() => "");
     throw new Error(
       `Ollama error (${res.status}): ${detail || res.statusText || "Request failed"}`,
@@ -219,7 +224,7 @@ export async function streamOllamaChat({
     try {
       const trRes = await fetch(`${ollamaBase}/api/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...tutorHeaders(ollamaBase) },
         body: JSON.stringify({
           model: OLLAMA_MODEL,
           messages: [

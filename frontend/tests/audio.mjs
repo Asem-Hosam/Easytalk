@@ -12,6 +12,13 @@ try {
   let requests = 0;
   let release;
   globalThis.window = globalThis;
+  const demo = "https://demo.free.pinggy.net/" + "a".repeat(48);
+  globalThis.localStorage = { getItem: key => key === "easytalk_tunnel_url" ? demo : null };
+  const routes = await server.ssrLoadModule("/src/config/laravelRoutes.ts");
+  assert.equal(routes.getVoiceBaseUrl(), demo + "/api/voice");
+  assert.equal(routes.getOllamaBaseUrl(), demo + "/api/ollama");
+  assert.ok(!routes.getApiBase().startsWith(demo));
+  assert.deepEqual(routes.tutorHeaders("/voice-api"), {});
   globalThis.SpeechSynthesisUtterance = class {
     constructor(text) {
       this.text = text;
@@ -26,7 +33,11 @@ try {
     },
     cancel() {},
   };
-  globalThis.fetch = async () => {
+  globalThis.fetch = async (url, options) => {
+    if (url === demo + "/api/voice/tts") {
+      assert.equal(options.headers["X-Pinggy-No-Screen"], "true");
+      return { ok: false, status: 502 };
+    }
     requests++;
     return new Promise((resolve) => {
       release = () =>
@@ -66,7 +77,7 @@ try {
   await playPronunciation("test", 0);
   assert.equal(clips.length, 1);
   assert.equal(requests, 1);
-  assert.equal(spoken[1].lang, "en-GB");
+  assert.equal(spoken[1].lang, "en-US");
   await playPronunciation("private", 0, 0.9, undefined, "tutor");
   assert.equal(requests, 1);
   let success;
@@ -86,6 +97,8 @@ try {
   const playing = playPronunciation("Testing cancellation", 2, 0.92, () => {
     ended = true;
   });
+  await Promise.resolve();
+  assert.equal(spoken.at(-1).text, "Testing cancellation");
   stopPronunciation();
   spoken.at(-1).onend();
   await playing;

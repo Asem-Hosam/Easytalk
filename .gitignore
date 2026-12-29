@@ -9,6 +9,7 @@ backend/.php83/
 # Environment Files
 .env
 .env.*
+.docs
 !.env.example
 frontend/.env
 frontend/.env.*

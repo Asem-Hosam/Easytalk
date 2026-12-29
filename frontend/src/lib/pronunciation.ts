@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { locales } from "@/data";
-import { getVoiceBaseUrl } from "@/config/laravelRoutes";
+import { getVoiceBaseUrl, tutorHeaders } from "@/config/laravelRoutes";
 
 export interface PronunciationInfo {
   word: string;
@@ -189,7 +189,7 @@ const localServerVoice: Provider = async ({
   const targetLocale = normalizeTargetLocale(locale);
   const res = await fetch(`${getVoiceBaseUrl()}/tts`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...tutorHeaders(getVoiceBaseUrl()) },
     body: JSON.stringify({
       text,
       locale: targetLocale,
@@ -315,7 +315,8 @@ export async function playPronunciation(
     );
     publish("playing", source);
   }
-  timer = window.setTimeout(() => finish("error"), 9000);
+  const remote = /^https?:/i.test(getVoiceBaseUrl());
+  timer = window.setTimeout(() => finish("error"), remote ? 35000 : 9000);
   session.signal.addEventListener("abort", () => clearTimeout(timer), {
     once: true,
   });

@@ -49,9 +49,17 @@ export function setStoredTunnelUrl(url: string): void {
   }
 }
 
-function getRemoteGatewayOrigin(): string {
+// A tutor-only demo must never receive account credentials or progress.
+const tutorOnly = /^https:\/\/[a-z0-9.-]+\.(?:pinggy\.net|pinggy-free\.link|lhr\.life|trycloudflare\.com)\/[a-f0-9]{48}$/i;
+export function tutorHeaders(base: string): Record<string, string> {
+  return /^https:\/\/[a-z0-9.-]+\.(?:pinggy\.net|pinggy-free\.link)\//i.test(base)
+    ? { "X-Pinggy-No-Screen": "true" }
+    : {};
+}
+
+function getRemoteGatewayOrigin(forTutor = false): string {
   const runtimeTunnel = getStoredTunnelUrl();
-  if (runtimeTunnel) return runtimeTunnel;
+  if (runtimeTunnel && (forTutor || !tutorOnly.test(runtimeTunnel))) return runtimeTunnel;
 
   const envLaravel = (import.meta.env.VITE_LARAVEL_URL || "")
     .trim()
@@ -84,7 +92,7 @@ export function getApiBase(): string {
 }
 
 export function getOllamaBaseUrl(): string {
-  const remote = getRemoteGatewayOrigin();
+  const remote = getRemoteGatewayOrigin(true);
   if (remote) return `${remote}/api/ollama`;
 
   const envOllama = (import.meta.env.VITE_OLLAMA_URL || "")
@@ -95,7 +103,7 @@ export function getOllamaBaseUrl(): string {
 }
 
 export function getVoiceBaseUrl(): string {
-  const remote = getRemoteGatewayOrigin();
+  const remote = getRemoteGatewayOrigin(true);
   if (remote) return `${remote}/api/voice`;
 
   const envVoice = (import.meta.env.VITE_VOICE_SERVER_URL || "")

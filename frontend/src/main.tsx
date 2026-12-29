@@ -1677,7 +1677,9 @@ function AudioStatus() {
         : phase === "playing"
           ? "Playing"
           : phase === "error"
-            ? "Audio unavailable. Check your device voices."
+            ? getStoredTunnelUrl()
+              ? "Audio unavailable. Retry or open the latest demo link."
+              : "Audio unavailable. Check the voice service or device voices."
             : ""}
     </div>
   );

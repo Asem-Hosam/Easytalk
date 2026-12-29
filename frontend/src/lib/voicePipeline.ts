@@ -1,5 +1,5 @@
 import { createDictation, type Recording } from "@/lib/dictation";
-import { getVoiceBaseUrl } from "@/config/laravelRoutes";
+import { getVoiceBaseUrl, tutorHeaders } from "@/config/laravelRoutes";
 import {
   normalizeTargetLocale,
   playPronunciation,
@@ -18,7 +18,8 @@ async function isVoiceServerAvailable(): Promise<boolean> {
   }
   try {
     const res = await fetch(`${getVoiceBaseUrl()}/health`, {
-      signal: AbortSignal.timeout?.(1200),
+      headers: tutorHeaders(getVoiceBaseUrl()),
+      signal: AbortSignal.timeout?.(/^https?:/i.test(getVoiceBaseUrl()) ? 6000 : 1200),
     });
     voiceServerHealthy = res.ok;
   } catch {
@@ -161,6 +162,7 @@ export function startVoiceCapture(
           form.append("language", events.locale);
 
           const res = await fetch(`${getVoiceBaseUrl()}/stt`, {
+            headers: tutorHeaders(getVoiceBaseUrl()),
             method: "POST",
             body: form,
           });
@@ -286,20 +288,20 @@ export function createTutorSpeaker(callbacks: {
 
   const playWithKokoro = async (item: QueuedSpeech): Promise<boolean> => {
     const locale = normalizeTargetLocale(locales[item.langIndex] ?? "en-US");
-    const available = await isVoiceServerAvailable();
-    if (!available || aborted) return false;
+    // Remote tunnels can take longer to answer a probe than to return a clip.
+    if (aborted) return false;
 
     fetchController = new AbortController();
     try {
       const res = await fetch(`${getVoiceBaseUrl()}/tts`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...tutorHeaders(getVoiceBaseUrl()) },
         body: JSON.stringify({
           text: item.text,
           locale,
           speed: item.rate,
         }),
-        signal: fetchController.signal,
+        signal: AbortSignal.any([fetchController.signal, AbortSignal.timeout(35000)]),
       });
 
       if (res.status === 422) {
@@ -318,9 +320,10 @@ export function createTutorSpeaker(callbacks: {
       const audio = new Audio(currentObjectUrl);
       currentAudio = audio;
 
-      await new Promise<void>((resolve) => {
+      return await new Promise<boolean>((resolve) => {
         try {
           audioCtx = new AudioContext();
+          if (audioCtx.state !== "running") throw Error("Audio context suspended");
           const source = audioCtx.createMediaElementSource(audio);
           const analyser = audioCtx.createAnalyser();
           analyser.fftSize = 256;
@@ -350,19 +353,18 @@ export function createTutorSpeaker(callbacks: {
 
         audio.onended = () => {
           cleanupCurrentAudio();
-          resolve();
+          resolve(true);
         };
         audio.onerror = () => {
           cleanupCurrentAudio();
-          resolve();
+          resolve(false);
         };
         void audio.play().catch(() => {
           cleanupCurrentAudio();
-          resolve();
+          resolve(false);
         });
       });
 
-      return true;
     } catch {
       return false;
     } finally {
