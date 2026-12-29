@@ -1,6 +1,8 @@
 // Run with node tutor-demo.mjs from the repository root. Ctrl+C closes the demo.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createConnection } from "node:net";
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -13,6 +15,51 @@ const ollama = "http://127.0.0.1:11434";
 const pinggy = process.argv.includes("--pinggy");
 const voicePort = pinggy ? "8012" : "8011";
 const voices = "http://127.0.0.1:" + voicePort;
+const linkFile = new URL("./.check-pinggy-link.log", import.meta.url);
+
+async function showRunningDemo() {
+  const busy = await new Promise((resolve, reject) => {
+    const socket = createConnection(Number(voicePort), "127.0.0.1");
+    socket.once("connect", () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once("error", (err) =>
+      err.code === "ECONNREFUSED" ? resolve(false) : reject(err),
+    );
+  });
+  if (!busy) return;
+  if (pinggy) {
+    try {
+      const link = readFileSync(linkFile, "utf8").trim();
+      const base = new URL(link).searchParams.get("tunnel");
+      if (
+        link.startsWith(site + "/chat?tunnel=") &&
+        /^https:\/\/[a-z0-9-]+\.free\.pinggy\.net\/[a-f0-9]{48}$/.test(base)
+      ) {
+        const response = await fetch(base + "/api/voice/health", {
+          headers: { Origin: site, "X-Pinggy-No-Screen": "true" },
+          signal: AbortSignal.timeout(8000),
+          redirect: "error",
+        });
+        if (response.ok && (await response.json()).ok) {
+          console.log("EasyTalk is already running. Share this link:");
+          console.log(link);
+          process.exit(0);
+        }
+      }
+    } catch {
+      // A busy port alone does not prove that the saved link still works.
+    }
+  }
+  console.error(
+    "Port " +
+      voicePort +
+      " is busy. No verified demo link yet. Check the original terminal and retry.",
+  );
+  process.exit(1);
+}
+await showRunningDemo();
 const tags = await (await fetch(ollama + "/api/tags")).json();
 if (!tags.models.some((m) => m.name === model))
   throw Error("Start Ollama with " + model);
@@ -196,7 +243,11 @@ gateway.listen(0, "127.0.0.1", () => {
       const url = chunk
         .toString()
         .match(/https:\/\/[a-z0-9.-]+\.pinggy\.net\b/i);
-      if (url) console.log(site + "/chat?tunnel=" + url[0] + prefix);
+      if (url) {
+        const link = site + "/chat?tunnel=" + url[0] + prefix;
+        writeFileSync(linkFile, link, { mode: 0o600 });
+        console.log(link);
+      }
     });
     return;
   }
