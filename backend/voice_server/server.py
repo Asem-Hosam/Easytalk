@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import io
 import os
-import tempfile
+import asyncio
+import threading
+import av
 from typing import Optional
 
 import numpy as np
@@ -28,10 +30,11 @@ app.add_middleware(
 )
 
 WHISPER_MODEL_SIZE = os.getenv("FASTER_WHISPER_MODEL", "base")
-WHISPER_DEVICE = os.getenv("FASTER_WHISPER_DEVICE", "auto")
+WHISPER_DEVICE = os.getenv("FASTER_WHISPER_DEVICE", "cpu")
 WHISPER_COMPUTE = os.getenv("FASTER_WHISPER_COMPUTE", "int8")
 
 _whisper_model = None
+_speech_lock = threading.Lock()
 _kokoro_onnx = None
 _piper_voices: dict[str, object] = {}
 BASE_DIR = os.path.dirname(__file__)
@@ -44,11 +47,11 @@ def get_whisper():
     if _whisper_model is None:
         from faster_whisper import WhisperModel
 
-        _whisper_model = WhisperModel(
-            WHISPER_MODEL_SIZE,
-            device=WHISPER_DEVICE,
-            compute_type=WHISPER_COMPUTE,
-        )
+        options = dict(device=WHISPER_DEVICE, compute_type=WHISPER_COMPUTE)
+        try:
+            _whisper_model = WhisperModel(WHISPER_MODEL_SIZE, local_files_only=True, **options)
+        except FileNotFoundError:
+            _whisper_model = WhisperModel(WHISPER_MODEL_SIZE, **options)
     return _whisper_model
 
 
@@ -197,6 +200,31 @@ def health():
     }
 
 
+def transcribe_audio(data: bytes, language: Optional[str]):
+    # Decode once, avoiding the removed PyAV metadata_errors option in Whisper's file reader.
+    with av.open(io.BytesIO(data), mode="r", options={"protocol_whitelist": "pipe"}) as container:
+        resampler = av.AudioResampler(format="fltp", layout="mono", rate=16000)
+        frames = []
+        length = 0
+        for frame in container.decode(audio=0):
+            for chunk in resampler.resample(frame):
+                length += chunk.samples
+                if length > 16000 * 65:
+                    raise HTTPException(status_code=413, detail="Audio too long")
+                frames.append(chunk.to_ndarray().ravel())
+        frames.extend(chunk.to_ndarray().ravel() for chunk in resampler.resample(None))
+    if not frames:
+        raise HTTPException(status_code=422, detail="No audio frames")
+    with _speech_lock:
+        segments, info = get_whisper().transcribe(
+            np.concatenate(frames), language=language, vad_filter=True,
+            vad_parameters={"min_silence_duration_ms": 500},
+            condition_on_previous_text=False, beam_size=5,
+        )
+        return {"text": " ".join(seg.text.strip() for seg in segments).strip(),
+                "language": info.language}
+
+
 @app.post("/stt")
 async def speech_to_text(
     audio: UploadFile = File(...),
@@ -206,30 +234,15 @@ async def speech_to_text(
     if not data:
         raise HTTPException(status_code=400, detail="Empty audio upload")
 
-    suffix = os.path.splitext(audio.filename or "audio.webm")[1] or ".webm"
     lang_hint = language.split("-")[0].lower() if language else None
-
-    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-        tmp.write(data)
-        tmp_path = tmp.name
-
     try:
-        model = get_whisper()
-        segments, info = model.transcribe(
-            tmp_path,
-            language=lang_hint,
-            vad_filter=True,
-            beam_size=3,
-        )
-        text = " ".join(seg.text.strip() for seg in segments).strip()
-        return {"text": text, "language": info.language}
+        return await asyncio.to_thread(transcribe_audio, data, lang_hint)
+    except av.error.InvalidDataError as exc:
+        raise HTTPException(status_code=422, detail="Unreadable audio") from exc
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"STT failed: {exc}") from exc
-    finally:
-        try:
-            os.remove(tmp_path)
-        except OSError:
-            pass
 
 
 @app.post("/tts")

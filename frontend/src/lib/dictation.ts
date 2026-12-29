@@ -1,5 +1,6 @@
 /// <reference types="dom-speech-recognition" />
 type Events = {
+  handsFree?: boolean;
   locale: string;
   listening: () => void;
   partial: (text: string) => void;
@@ -22,7 +23,7 @@ export function createDictation() {
     const speech = new Native();
     speech.lang = events.locale;
     speech.interimResults = true;
-    speech.continuous = true;
+    speech.continuous = !events.handsFree;
     let latest = "",
       closed = false;
     let started = Date.now();
@@ -113,7 +114,7 @@ export function createDictation() {
     };
   }
 
-  function local(events: Events): Recording {
+  function local(events: Events, captured?: Blob): Recording {
     let closed = false,
       recorder: MediaRecorder | undefined,
       stream: MediaStream | undefined;
@@ -222,7 +223,10 @@ export function createDictation() {
         );
       }
     }
-    void record();
+    if (captured) {
+      chunks.push(captured);
+      void decode();
+    } else void record();
     return {
       stop,
       cancel() {
@@ -233,5 +237,5 @@ export function createDictation() {
       },
     };
   }
-  return { start, release };
+  return { start, release, transcribe: local };
 }

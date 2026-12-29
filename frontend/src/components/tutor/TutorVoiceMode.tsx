@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mic, Square, Keyboard, Languages, Volume2 } from "lucide-react";
+import { Mic, PhoneOff, Keyboard, Languages, Volume2 } from "lucide-react";
 import { AIVoiceVisualizer } from "@/components/ui/interactive-ai-voice-assistant-audio-visualizer";
 import { TutorAvatar } from "./TutorAvatar";
 import type { TutorMessage } from "./TutorMessageList";
@@ -13,7 +13,7 @@ export interface TutorVoiceModeProps {
   state: "idle" | "listening" | "processing" | "speaking" | "error";
   micStatus: string;
   transcript: string;
-  recSeconds: number;
+  inCall: boolean;
   audioLevel?: number;
   error: string;
   onToggleMic: () => void;
@@ -29,7 +29,7 @@ export function TutorVoiceMode({
   state,
   micStatus,
   transcript,
-  recSeconds,
+  inCall,
   audioLevel,
   error,
   onToggleMic,
@@ -49,14 +49,14 @@ export function TutorVoiceMode({
 
   const statusText =
     state === "listening"
-      ? `Listening · ${Math.floor(recSeconds / 60)}:${String(recSeconds % 60).padStart(2, "0")}`
+      ? "Listening · Pause for a reply"
       : state === "processing"
         ? micStatus || "Thinking…"
         : state === "speaking"
           ? `${scenario.role} is speaking…`
           : state === "error"
             ? error || "Couldn’t hear you — try again"
-            : "Tap the mic to speak";
+            : inCall ? "Your turn…" : "Tap once to start a conversation";
 
   return (
     <div className="tutorVoiceStage">
@@ -138,14 +138,13 @@ export function TutorVoiceMode({
           <div className="tutorDockSpacer" />
           <button
             type="button"
-            disabled={state === "processing"}
-            className={"tutorMicMain " + state}
+            disabled={!inCall && state === "processing"}
+            className={"tutorMicMain " + (inCall ? "inCall" : state)}
             onClick={onToggleMic}
-            aria-label={
-              state === "listening" ? "Stop and send" : "Start speaking"
-            }
+            aria-label={inCall ? "End conversation" : "Start speaking"}
+            title={inCall ? "End conversation" : "Start speaking"}
           >
-            {state === "listening" ? <Square size={22} /> : <Mic size={26} />}
+            {inCall ? <PhoneOff size={23} /> : <Mic size={26} />}
           </button>
           <button
             type="button"

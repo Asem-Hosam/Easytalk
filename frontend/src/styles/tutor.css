@@ -1144,7 +1144,7 @@
   transform: scale(1.04);
   color: white;
 }
-.tutorMicMain.listening {
+.tutorMicMain.inCall {
   background: #ef4444;
   box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.18);
 }

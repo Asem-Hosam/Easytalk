@@ -30,6 +30,7 @@ async function isVoiceServerAvailable(): Promise<boolean> {
 }
 
 export interface VoiceCaptureEvents {
+  handsFree?: boolean;
   locale: string;
   listening: () => void;
   partial: (text: string) => void;
@@ -42,28 +43,47 @@ export interface VoiceCaptureEvents {
 function attachAmplitudeMonitor(
   stream: MediaStream,
   onAmplitude?: (level: number) => void,
+  onPause?: () => void,
 ): () => void {
-  if (!onAmplitude) return () => {};
+  if (!onAmplitude && !onPause) return () => {};
   let raf = 0;
   let ctx: AudioContext | null = null;
   try {
     ctx = new AudioContext();
     const source = ctx.createMediaStreamSource(stream);
     const analyser = ctx.createAnalyser();
-    analyser.fftSize = 256;
+    analyser.fftSize = 2048;
     source.connect(analyser);
-    const data = new Uint8Array(analyser.frequencyBinCount);
+    const data = new Float32Array(analyser.fftSize);
+    void ctx.resume().catch(() => {});
+    let voicedMs = 0;
+    let lastVoice = 0;
+    let noise = 0.003;
+    let previous = performance.now();
 
     const tick = () => {
-      analyser.getByteTimeDomainData(data);
+      analyser.getFloatTimeDomainData(data);
       let sum = 0;
       for (let i = 0; i < data.length; i++) {
-        const v = (data[i] - 128) / 128;
+        const v = data[i];
         sum += v * v;
       }
       const rms = Math.sqrt(sum / data.length);
       const level = Math.min(1, Math.max(0.08, rms * 4.5));
-      onAmplitude(level);
+      onAmplitude?.(level);
+      const now = performance.now();
+      if (rms > Math.max(0.011, noise * 3)) {
+        if (now - lastVoice > 250 && voicedMs < 150) voicedMs = 0;
+        voicedMs += Math.min(50, now - previous);
+        lastVoice = now;
+      } else {
+        noise = Math.min(0.015, noise * 0.96 + rms * 0.04);
+      }
+      previous = now;
+      if (onPause && voicedMs >= 150 && now - lastVoice >= 1050) {
+        onPause();
+        return;
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -73,7 +93,7 @@ function attachAmplitudeMonitor(
 
   return () => {
     cancelAnimationFrame(raf);
-    onAmplitude(0);
+    onAmplitude?.(0);
     ctx?.close().catch(() => {});
   };
 }
@@ -83,6 +103,7 @@ export function startVoiceCapture(
   events: VoiceCaptureEvents,
 ): Recording {
   let cancelled = false;
+  const request = new AbortController();
   let activeFallback: Recording | null = null;
   let mediaRecorder: MediaRecorder | null = null;
   let mediaStream: MediaStream | null = null;
@@ -99,11 +120,12 @@ export function startVoiceCapture(
   };
 
   void (async () => {
-    const useFasterWhisper = await isVoiceServerAvailable();
+    const useFasterWhisper = events.handsFree || await isVoiceServerAvailable();
     if (cancelled) return;
 
     if (!useFasterWhisper || typeof MediaRecorder === "undefined") {
       activeFallback = fallbackDictation.start({
+        handsFree: events.handsFree,
         locale: events.locale,
         listening: events.listening,
         partial: events.partial,
@@ -155,7 +177,7 @@ export function startVoiceCapture(
           return;
         }
 
-        events.status("Transcribing with Faster Whisper…");
+        events.status("Understanding you…");
         try {
           const form = new FormData();
           form.append("audio", blob, "recording.webm");
@@ -164,6 +186,7 @@ export function startVoiceCapture(
           const res = await fetch(`${getVoiceBaseUrl()}/stt`, {
             headers: tutorHeaders(getVoiceBaseUrl()),
             method: "POST",
+            signal: AbortSignal.any([request.signal, AbortSignal.timeout(30000)]),
             body: form,
           });
           if (!res.ok) throw new Error(`STT ${res.status}`);
@@ -179,15 +202,20 @@ export function startVoiceCapture(
         } catch {
           if (cancelled) return;
           voiceServerHealthy = false;
-          events.error(
-            "Faster Whisper server unavailable. Tap mic again to use browser speech.",
-          );
+          events.status("Transcribing on this device…");
+          activeFallback = fallbackDictation.transcribe(events, blob);
         }
       };
 
       startedAt = Date.now();
       mediaRecorder.start(250);
-      stopAmpMonitor = attachAmplitudeMonitor(mediaStream, events.amplitude);
+      stopAmpMonitor = attachAmplitudeMonitor(mediaStream, events.amplitude,
+        events.handsFree ? () => {
+          if (!cancelled && mediaRecorder?.state === "recording") {
+            events.status("Understanding you…");
+            mediaRecorder.stop();
+          }
+        } : undefined);
       events.listening();
 
       maxTimer = window.setTimeout(() => {
@@ -195,11 +223,12 @@ export function startVoiceCapture(
           events.status("Finishing transcript…");
           mediaRecorder.stop();
         }
-      }, 20000);
+      }, events.handsFree ? 45000 : 20000);
     } catch {
       cleanupMedia();
       if (cancelled) return;
       activeFallback = fallbackDictation.start({
+        handsFree: events.handsFree,
         locale: events.locale,
         listening: events.listening,
         partial: events.partial,
@@ -223,6 +252,7 @@ export function startVoiceCapture(
     },
     cancel() {
       cancelled = true;
+      request.abort();
       if (activeFallback) {
         activeFallback.cancel();
         return;

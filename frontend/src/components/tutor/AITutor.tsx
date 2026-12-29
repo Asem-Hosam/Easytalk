@@ -79,6 +79,7 @@ export function AITutor({
   );
   const [input, setInput] = useState("");
   const [isRecording, setIsRecording] = useState(false);
+  const [inCall, setInCall] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const conversation = useRef(0);
@@ -184,6 +185,7 @@ export function AITutor({
   }
 
   function handleNewChat() {
+    cancelRecording();
     conversation.current++;
     stopAllSpeech();
     const id = `chat-${Date.now()}`;
@@ -206,6 +208,7 @@ export function AITutor({
   function handleSelectChat(id: string) {
     const found = chats.find((c) => c.id === id);
     if (!found) return;
+    cancelRecording();
     conversation.current++;
     stopAllSpeech();
     setActiveChatId(found.id);
@@ -261,15 +264,36 @@ export function AITutor({
   }, [messages.length]);
 
   useEffect(() => {
-    if (!isRecording) {
+    if (!isRecording || mode === "voice") {
       setRecSeconds(0);
       return;
     }
     const timer = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(timer);
-  }, [isRecording]);
+  }, [isRecording, mode]);
+
+  // Leave a short gap after playback so the microphone doesn't transcribe the tutor.
+  useEffect(() => {
+    if (!inCall || mode !== "voice" || busy || isAiSpeaking || playingId ||
+        micStatus || isRecording || error || recording.current) return;
+    const timer = window.setTimeout(() => {
+      if (!document.hidden && !recording.current && !speakerRef.current?.isSpeaking())
+        startMicCapture();
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [inCall, mode, busy, isAiSpeaking, playingId, micStatus, isRecording, error, lang]);
+
+  useEffect(() => {
+    if (!inCall) return;
+    const pause = () => {
+      if (document.hidden) endCall();
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, [inCall]);
 
   function handlePlay(id: string, text: string, rate = 0.94) {
+    if (inCall && recording.current) cancelRecording();
     if (playingId === id && speakerRef.current?.isSpeaking()) {
       speakerRef.current.stop();
       setPlayingId(null);
@@ -367,6 +391,7 @@ export function AITutor({
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       if (version === conversation.current) {
+        setInCall(false);
         setMessages((prev) => prev.filter((m) => m.id !== aiId || m.text.length > 0));
         setError(e instanceof Error ? e.message : String(e));
       }
@@ -388,6 +413,7 @@ export function AITutor({
       setAudioLevel(0);
     };
     recording.current = startVoiceCapture(dictation, {
+      handsFree: mode === "voice",
       locale: locales[lang] ?? "en-US",
       listening() {
         setIsRecording(true);
@@ -406,6 +432,7 @@ export function AITutor({
       },
       error(message) {
         finish();
+        setInCall(false);
         setError(message);
       },
       done(text, seconds) {
@@ -419,24 +446,39 @@ export function AITutor({
   }
 
   function toggleMic() {
+    if (mode === "voice") {
+      if (inCall) {
+        endCall();
+        return;
+      }
+      if (busy) return;
+      stopAllSpeech();
+      setError("");
+      setTranscript("");
+      setInCall(true);
+      startMicCapture();
+      return;
+    }
     if (recording.current) {
       recording.current.stop();
       return;
     }
     if (busy) return;
-    const wasSpeaking = Boolean(speakerRef.current?.isSpeaking() || playingId);
     stopAllSpeech();
     setError("");
     setTranscript("");
-    if (wasSpeaking) {
-      // Brief echo-guard delay so the mic never captures trailing AI speaker audio
-      window.setTimeout(startMicCapture, 120);
-    } else {
-      startMicCapture();
-    }
+    startMicCapture();
+  }
+
+  function endCall() {
+    cancelRecording();
+    stopAllSpeech();
+    setBusy(false);
+    setMessages(prev => prev.filter(m => m.user || m.text.trim()));
   }
 
   function cancelRecording() {
+    setInCall(false);
     recording.current?.cancel();
     recording.current = null;
     setIsRecording(false);
@@ -445,7 +487,8 @@ export function AITutor({
   }
   function switchMode(next: "voice" | "chat") {
     if (next === mode) return;
-    cancelRecording();
+    if (inCall) endCall();
+    else cancelRecording();
     setMode(next);
   }
 
@@ -497,13 +540,13 @@ export function AITutor({
         autoSpeak={autoSpeak}
         onToggleAutoSpeak={() => setAutoSpeak(!autoSpeak)}
         lang={lang}
-        onSelectLang={onSelectLang}
+        onSelectLang={(next) => { if (inCall) endCall(); onSelectLang(next); }}
         nativeLang={nativeLang}
         onSelectNative={onSelectNative}
         dark={dark}
         onToggleDark={onToggleDark}
         streak={streak}
-        onOpenChats={() => setChatsOpen(true)}
+        onOpenChats={() => { if (inCall) endCall(); setChatsOpen(true); }}
         chatsCount={chats.length}
       />
 
@@ -525,7 +568,7 @@ export function AITutor({
               state={tutorState}
               transcript={transcript}
               micStatus={micStatus}
-              recSeconds={recSeconds}
+              inCall={inCall}
               audioLevel={audioLevel}
               error={error}
               onToggleMic={toggleMic}
