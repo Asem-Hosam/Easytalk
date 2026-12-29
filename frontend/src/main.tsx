@@ -1261,12 +1261,7 @@ function App() {
             </Button>
           </div>
           {notice && <small role="alert">{notice}</small>}
-          {!onboarding && login && (
-            <small>
-              Demo account: <strong>asem@easytalk.ai</strong> · Password:{" "}
-              <strong>password123</strong>
-            </small>
-          )}
+          
           {backend && !onboarding && (
             <div className="providers">
               {["Google", "Apple"].map((p) => (

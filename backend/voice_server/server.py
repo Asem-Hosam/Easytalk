@@ -179,6 +179,15 @@ class TtsRequest(BaseModel):
     voice: Optional[str] = None
 
 
+@app.get("/")
+def root_status():
+    return {
+        "ok": True,
+        "service": "EasyTalk AI Live Tunnel Gateway",
+        "instructions": "Paste this tunnel URL into your Vercel site -> Profile -> Live Tunnel (or append ?tunnel=<THIS_URL> to your Vercel URL).",
+    }
+
+
 @app.get("/health")
 def health():
     return {

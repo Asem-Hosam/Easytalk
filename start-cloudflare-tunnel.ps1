@@ -85,4 +85,4 @@ Write-Host "    -> Open:  $VercelUrl/?tunnel=https://YOUR-SUBDOMAIN.trycloudflar
 Write-Host "    -> (Or paste the https://....trycloudflare.com URL in Profile -> Live Tunnel)" -ForegroundColor Green
 Write-Host ""
 
-cloudflared tunnel --url $GatewayTarget
+cloudflared tunnel --protocol http2 --edge-ip-version 4 --url $GatewayTarget
